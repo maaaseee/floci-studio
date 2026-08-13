@@ -1,0 +1,30 @@
+# Wails build outputs
+build/bin/
+bin/
+frontend/wailsjs/
+frontend/dist/
+dist/
+
+# Dependencies & Wails cache
+vendor/
+.wails/
+wails.json.bak
+
+# Compiled executables & outputs
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+floci-az-studio
+
+# Local development / logs
+studio-execution.log
+*.log
+
+# OS-specific
+.DS_Store
+Thumbs.db
+desktop.ini

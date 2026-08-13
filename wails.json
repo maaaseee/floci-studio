@@ -1,0 +1,13 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "floci-az-studio",
+  "outputfilename": "floci-az-studio",
+  "frontend:dir": "frontend",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "author": {
+    "name": "floci-az Studio Team",
+    "email": "dev@floci-az-studio.local"
+  }
+}

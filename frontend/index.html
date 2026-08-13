@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floci-az Studio</title>
+    <!-- Importación de Tipografías Premium de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Sistema de Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Pantalla de Bloqueo por Prerrequisitos -->
+    <div id="prerequisite-lock-screen" class="prerequisite-lock-screen hidden">
+        <div style="max-width: 500px; background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 40px; border-radius: var(--radius-lg); box-shadow: var(--shadow-deep); display: flex; flex-direction: column; align-items: center; gap: 24px;">
+            <div style="width: 60px; height: 60px; border-radius: 50%; background-color: rgba(239, 68, 68, 0.1); border: 2px solid var(--accent-red); display: flex; align-items: center; justify-content: center; color: var(--accent-red);">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <div>
+                <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.02em;">Se requiere Floci-az</h2>
+                <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin: 0;">Para utilizar Floci-az Studio es necesario tener la herramienta emuladora instalada y configurada en tu sistema para poder levantar y validar los contenedores locales.</p>
+            </div>
+            
+            <div style="display: flex; gap: 12px; width: 100%;">
+                <button id="btn-open-site" class="btn-secondary" style="flex: 1; padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: rgba(255,255,255,0.02); cursor: pointer; color: var(--text-main);">Ver Instrucciones Oficiales</button>
+                <button id="btn-retry-prereq" class="btn-primary" style="flex: 1; padding: 12px; border: none; border-radius: var(--radius-md); background: var(--accent-blue); cursor: pointer; color: #030712; font-weight: 700;">Volver a Comprobar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app">
+        <!-- Navegación por pestañas con Iconos SVG -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>Floci-az Studio</h2>
+                <span class="badge">Learning Sandbox</span>
+            </div>
+            <ul class="nav-tabs">
+                <li class="tab-item active" data-tab="tab-terminal">
+                    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="20" x2="18" y2="20"></line><line x1="12" y1="16" x2="12" y2="20"></line></svg>
+                    Terminal & Learn
+                </li>
+                <li class="tab-item" data-tab="tab-visualizer" id="btn-tab-visualizer">
+                    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    Visor de Recursos
+                </li>
+                <li class="tab-item" data-tab="tab-playbook">
+                    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    Playbook (Retos)
+                </li>
+                <!-- Temporarily disabled Script Builder
+                <li class="tab-item" data-tab="tab-automation">
+                    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Script Builder
+                </li>
+                -->
+                <li class="tab-item" data-tab="tab-cheat">
+                    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    Cheat Sheet
+                </li>
+            </ul>
+            <div class="sidebar-footer" style="margin-top: auto; padding: 15px; border-top: 1px solid rgba(255,255,255,0.05); width: 100%; box-sizing: border-box;">
+                <button id="btn-start-tour" class="btn-secondary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.8rem; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: rgba(255,255,255,0.02); cursor: pointer; color: var(--text-main);">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    Guía de Uso
+                </button>
+            </div>
+        </nav>
+
+        <!-- Contenido principal -->
+        <main class="main-content">
+            <button id="btn-toggle-sidebar" class="btn-toggle-sidebar" aria-label="Colapsar Menú">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+
+            <!-- Banner de estado del emulador (visible solo si Floci-az no está activo) -->
+            <div id="emulator-banner">
+                <span class="banner-icon" style="display: flex; align-items: center;">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent-yellow)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </span>
+                <div class="banner-text">
+                    <strong>Emulador Floci-az no detectado</strong>
+                    <span>La app no puede conectarse al emulador local. Asegúrate de que Floci-az esté corriendo en el puerto 4577.</span>
+                </div>
+                <button class="btn-danger" id="btn-start-emulator">Intentar Iniciar</button>
+                <button class="btn-secondary" style="padding:8px 12px; font-size:0.8rem" id="btn-dismiss-banner">Descartar</button>
+            </div>
+
+            <!-- PESTAÑA 1: TERMINAL & LEARN -->
+            <section id="tab-terminal" class="tab-content active">
+                <div class="tab-header">
+                    <h1>Playground de Azure CLI</h1>
+                    <p>Escribe tus comandos az y aprende su funcionamiento en tiempo real.</p>
+                </div>
+
+                <div class="playground-layout">
+                    <!-- Panel Izquierdo: Consola y Salida -->
+                    <div class="console-panel">
+                        <div class="command-input-container" style="position: relative;">
+                            <span class="prompt">az</span>
+                            <input type="text" id="cmd-input" placeholder="storage container create --name imagenes-hardware --account-name devstoreaccount1" autocomplete="off" autofocus>
+                            <button id="btn-run" class="btn-primary">Ejecutar</button>
+                            <div id="autocomplete-dropdown" class="autocomplete-dropdown hidden"></div>
+                        </div>
+
+                        <div class="terminal-window">
+                            <div class="terminal-header" style="justify-content: space-between; width: 100%;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span class="dot red"></span>
+                                    <span class="dot yellow"></span>
+                                    <span class="dot green"></span>
+                                    <span class="terminal-title" style="margin-left: 4px;">Consola de Salida</span>
+                                </div>
+                                <button id="btn-copy-output" class="btn-copy-output" title="Copiar Consola" style="background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; padding: 4px; border-radius: 4px; transition: all 0.2s ease;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="terminal-body" id="terminal-output">Esperando ejecución de comando...</div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Derecho: Explicador Dinámico -->
+                    <div class="explanation-panel">
+                        <div class="explanation-header">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            <h3>Explicador de Comandos</h3>
+                        </div>
+                        <div class="explanation-content" id="explanation-box">
+                            <p class="placeholder-text">Escribe un comando en la consola de la izquierda para ver su análisis interactivo.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 2: VISOR DE RECURSOS -->
+            <section id="tab-visualizer" class="tab-content">
+                <div class="tab-header" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+                    <div>
+                        <h1>Recursos Simulados Localmente</h1>
+                        <p>Esta es la infraestructura que has desplegado en tu emulador de Azure.</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:16px; margin-top: 4px;">
+                        <button id="btn-refresh-visualizer" class="btn-secondary" style="padding: 8px 14px; font-size: 0.8rem; display: flex; align-items: center;">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px; vertical-align:middle;"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                            Actualizar
+                        </button>
+                        <div class="visualizer-meta" style="display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-muted);">
+                            <div class="visualizer-spinner" id="visualizer-spinner" style="margin: 0;"></div>
+                            <span id="visualizer-last-update">Sin datos aún</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visualizer-tree-container" style="width: 100%; padding: 0 0 20px 0;">
+                    <div class="card-resource" style="min-height: 400px; width: 100%;">
+                        <div class="card-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 12px;">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-blue)"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                            <h3 style="margin-left: 8px;">Vista de Recursos Jerárquica</h3>
+                        </div>
+                        <div class="card-body" id="visualizer-tree-root" style="padding: 20px;">
+                            <div class="empty-state">No se han detectado recursos creados en el emulador.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 3: PLAYBOOK (RETOS DE APRENDIZAJE) -->
+            <section id="tab-playbook" class="tab-content" style="position: relative; height: 100%; overflow: hidden; flex-direction: column;">
+                <div class="tab-header" style="text-align: center; margin-bottom: 24px; flex-shrink: 0;">
+                    <h1>Ruta de Aprendizaje</h1>
+                    <p>Completa las misiones en secuencia para desbloquear nuevos servicios locales.</p>
+                </div>
+
+                <div class="playbook-container" style="position: relative; flex-grow: 1; overflow: hidden; display: flex; width: 100%;">
+                    <!-- Mapa de Camino Estilo Duolingo -->
+                    <div id="playbook-roadmap-path" class="playbook-roadmap-path" style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 20px; overflow-y: auto; position: relative; width: 100%; height: 100%;">
+                         <!-- Generado dinámicamente -->
+                    </div>
+
+                    <!-- Panel de Detalles Desplegable (Drawer) -->
+                    <div id="playbook-drawer" class="playbook-drawer closed" style="width: 400px; background-color: var(--bg-card); border-left: 1px solid var(--border-color); padding: 30px; display: flex; flex-direction: column; gap: 20px; box-shadow: -5px 0 25px rgba(0, 0, 0, 0.5); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: absolute; right: 0; top: 0; bottom: 0; z-index: 100; overflow-y: auto; height: 100%;">
+                         <!-- Detalles de la misión seleccionada se inyectan aquí -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 4: AUTOMATION (SCRIPT BUILDER) -->
+            <section id="tab-automation" class="tab-content">
+                <div class="tab-header">
+                    <div class="header-with-action">
+                        <div>
+                            <h1>Creador Automático de Scripts (IaC)</h1>
+                            <p>Tu historial de comandos ejecutados con éxito parametrizados para automatizar infraestructura.</p>
+                        </div>
+                        <div class="action-buttons-group">
+                            <button id="btn-export-ps1" class="btn-secondary">Exportar PowerShell (.ps1)</button>
+                            <button id="btn-export-sh" class="btn-primary">Exportar Bash (.sh)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="automation-layout">
+                    <div class="history-list-panel">
+                        <h3>📋 Historial de esta Sesión</h3>
+                        <div class="history-list" id="automation-history-list">
+                            <div class="empty-state">Aún no has ejecutado ningún comando de Azure CLI con éxito.</div>
+                        </div>
+                    </div>
+
+                    <div class="script-preview-panel">
+                        <h3>🔍 Vista Previa del Script Parametrizado</h3>
+                        <div class="terminal-window" style="flex-grow: 1;">
+                            <pre class="terminal-body" id="script-preview-code">El script aparecerá aquí a medida que ejecutes comandos válidos.</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 5: CHEAT SHEET -->
+            <section id="tab-cheat" class="tab-content">
+                <div class="tab-header">
+                    <h1>Biblioteca de Recetas Rápidas</h1>
+                    <p>Haz clic en cualquier receta para cargar el comando completo en la terminal. Pasa el cursor para ver el comando entero.</p>
+                </div>
+
+                <div class="cheat-sheet-content">
+                    <!-- Sección 1: Comandos Básicos de Azure CLI -->
+                    <div class="cheat-section-title">Azure CLI — Comandos Básicos</div>
+                    <div class="cheat-grid">
+                        <div class="cheat-card" data-cmd="--version">
+                            <span class="cheat-card-tag">info</span>
+                            <h4>Versión de la CLI</h4>
+                            <p>Muestra la versión instalada de Azure CLI y sus dependencias.</p>
+                            <code>az --version</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="--help">
+                            <span class="cheat-card-tag">info</span>
+                            <h4>Ayuda General</h4>
+                            <p>Lista todos los grupos de comandos disponibles en la CLI.</p>
+                            <code>az --help</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="group list --output table">
+                            <span class="cheat-card-tag">listar</span>
+                            <h4>Listar Grupos de Recursos</h4>
+                            <p>Muestra todos los grupos de recursos en formato tabla.</p>
+                            <code>az group list --output table</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="storage account list --output table">
+                            <span class="cheat-card-tag">listar</span>
+                            <h4>Listar Cuentas de Storage</h4>
+                            <p>Lista las cuentas de almacenamiento creadas en la sesión.</p>
+                            <code>az storage account list --output table</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="storage container list --account-name devstoreaccount1 --output table">
+                            <span class="cheat-card-tag">listar</span>
+                            <h4>Listar Contenedores de Blobs</h4>
+                            <p>Muestra los contenedores de blob dentro de una cuenta.</p>
+                            <code>az storage container list --account-name devstoreaccount1 --output table</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="storage blob list --account-name devstoreaccount1 --container-name imagenes-hardware --output table">
+                            <span class="cheat-card-tag">listar</span>
+                            <h4>Listar Blobs en Contenedor</h4>
+                            <p>Lista los archivos subidos dentro de un contenedor de blobs.</p>
+                            <code>az storage blob list --account-name devstoreaccount1 --container-name imagenes-hardware --output table</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="keyvault list --output table">
+                            <span class="cheat-card-tag">listar</span>
+                            <h4>Listar Key Vaults</h4>
+                            <p>Muestra todos los almacenes de secretos disponibles.</p>
+                            <code>az keyvault list --output table</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="keyvault secret list --vault-name sandbox-kv --output table">
+                            <span class="cheat-card-tag">listar</span>
+                            <h4>Listar Secretos de un Vault</h4>
+                            <p>Muestra los secretos registrados dentro de un Key Vault.</p>
+                            <code>az keyvault secret list --vault-name sandbox-kv --output table</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="group delete --name sandbox-rg --yes --no-wait">
+                            <span class="cheat-card-tag">eliminar</span>
+                            <h4>Eliminar Grupo de Recursos</h4>
+                            <p>Borra un grupo y todos sus recursos asociados sin confirmación interactiva.</p>
+                            <code>az group delete --name sandbox-rg --yes --no-wait</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="storage container delete --name imagenes-hardware --account-name devstoreaccount1">
+                            <span class="cheat-card-tag">eliminar</span>
+                            <h4>Eliminar Contenedor</h4>
+                            <p>Borra un contenedor de blobs y todo su contenido.</p>
+                            <code>az storage container delete --name imagenes-hardware --account-name devstoreaccount1</code>
+                        </div>
+                    </div>
+
+                    <!-- Sección 2: Inicialización de Servicios -->
+                    <div class="cheat-section-title">Servicios — Inicialización Rápida</div>
+                    <div class="cheat-grid">
+                        <div class="cheat-card" data-cmd="group create --name sandbox-rg --location eastus">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Grupo de Recursos</h4>
+                            <p>Base lógica para organizar todos los recursos de Azure.</p>
+                            <code>az group create --name sandbox-rg --location eastus</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="storage account create --name devstoreaccount1 --resource-group sandbox-rg --location eastus">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Cuenta de Almacenamiento</h4>
+                            <p>Entidad base para almacenar blobs, tablas y colas.</p>
+                            <code>az storage account create --name devstoreaccount1 --resource-group sandbox-rg --location eastus</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="storage container create --name imagenes-hardware --account-name devstoreaccount1">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Contenedor de Blobs</h4>
+                            <p>Carpeta lógica pública o privada para tus archivos.</p>
+                            <code>az storage container create --name imagenes-hardware --account-name devstoreaccount1</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="storage blob service-properties update --account-name devstoreaccount1 --static-website --index-document index.html --error-document 404.html">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Habilitar Static Website</h4>
+                            <p>Activa el modo Jamstack para servir HTML/CSS/JS directamente.</p>
+                            <code>az storage blob service-properties update --account-name devstoreaccount1 --static-website --index-document index.html --error-document 404.html</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="keyvault create --name sandbox-kv --resource-group sandbox-rg --location eastus">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Key Vault</h4>
+                            <p>Almacén cifrado para contraseñas y claves de API.</p>
+                            <code>az keyvault create --name sandbox-kv --resource-group sandbox-rg --location eastus</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="keyvault secret set --vault-name sandbox-kv --name database-password --value 'sandboxSuperPass2026'">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Secreto en Key Vault</h4>
+                            <p>Guarda una contraseña cifrada dentro del almacén.</p>
+                            <code>az keyvault secret set --vault-name sandbox-kv --name database-password --value 'sandboxSuperPass2026'</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="cosmosdb create --name sandbox-cosmos-nosql --resource-group sandbox-rg">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Servidor Cosmos DB</h4>
+                            <p>Motor NoSQL con soporte SQL, MongoDB y Gremlin.</p>
+                            <code>az cosmosdb create --name sandbox-cosmos-nosql --resource-group sandbox-rg</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="cosmosdb sql database create --account-name sandbox-cosmos-nosql --resource-group sandbox-rg --name telemetria-db">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Base de Datos Cosmos SQL</h4>
+                            <p>Colección de documentos JSON para telemetría y logs.</p>
+                            <code>az cosmosdb sql database create --account-name sandbox-cosmos-nosql --resource-group sandbox-rg --name telemetria-db</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="appconfig create --name sandbox-config --resource-group sandbox-rg --location eastus">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>App Configuration</h4>
+                            <p>Panel centralizado para feature flags y variables dinámicas.</p>
+                            <code>az appconfig create --name sandbox-config --resource-group sandbox-rg --location eastus</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="appconfig kv set --name sandbox-config --key 'FeatureFlags:BetaMode' --value 'true' --yes">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Feature Flag en App Config</h4>
+                            <p>Activa o desactiva funcionalidades en caliente sin redesplegar.</p>
+                            <code>az appconfig kv set --name sandbox-config --key 'FeatureFlags:BetaMode' --value 'true' --yes</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="vm create --resource-group sandbox-rg --name sandbox-servidor --image Win2022Datacenter --admin-username azureuser --admin-password 'SecretPass123!'">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Máquina Virtual</h4>
+                            <p>Servidor virtual con Windows Server 2022.</p>
+                            <code>az vm create --resource-group sandbox-rg --name sandbox-servidor --image Win2022Datacenter --admin-username azureuser --admin-password 'SecretPass123!'</code>
+                        </div>
+
+                        <div class="cheat-card" data-cmd="container create --resource-group sandbox-rg --name backend-app --image sandbox-backend:latest --ports 8080">
+                            <span class="cheat-card-tag">crear</span>
+                            <h4>Instancia de Contenedor (ACI)</h4>
+                            <p>Despliega una imagen Docker en Azure Container Instances.</p>
+                            <code>az container create --resource-group sandbox-rg --name backend-app --image sandbox-backend:latest --ports 8080</code>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts de Wails -->
+    <script src="/wails/ipc.js"></script>
+    <!-- Módulos JS — orden de carga importante: datos y utilidades primero -->
+    <script src="js/data.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/emulator.js"></script>
+    <script src="js/terminal.js"></script>
+    <script src="js/interpreter.js"></script>
+    <script src="js/visualizer.js"></script>
+    <script src="js/playbook.js"></script>
+    <script src="js/automation.js"></script>
+    <script src="js/cheatsheet.js"></script>
+    <script src="js/tour.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
