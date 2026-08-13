@@ -13,13 +13,13 @@ jobs:
         include:
           - platform: windows-latest
             artifact-name: floci-az-studio-windows.exe
-            output-path: tools/floci-studio/build/bin/floci-az-studio.exe
+            output-path: build/bin/floci-az-studio.exe
           - platform: ubuntu-latest
             artifact-name: floci-az-studio-linux
-            output-path: tools/floci-studio/build/bin/floci-az-studio
+            output-path: build/bin/floci-az-studio
           - platform: macos-latest
             artifact-name: floci-az-studio-macos
-            output-path: tools/floci-studio/build/bin/floci-az-studio
+            output-path: build/bin/floci-az-studio
 
     runs-on: ${{ matrix.platform }}
 
@@ -49,19 +49,18 @@ jobs:
 
       - name: Build Wails App
         run: |
-          cd tools/floci-studio
           wails build
 
       - name: Rename Artifact
         shell: bash
         run: |
-          mv ${{ matrix.output-path }} tools/floci-studio/build/bin/${{ matrix.artifact-name }}
+          mv ${{ matrix.output-path }} build/bin/${{ matrix.artifact-name }}
 
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact-name }}
-          path: tools/floci-studio/build/bin/${{ matrix.artifact-name }}
+          path: build/bin/${{ matrix.artifact-name }}
 
   create-github-release:
     name: Create GitHub Release
