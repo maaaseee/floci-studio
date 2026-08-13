@@ -14,12 +14,6 @@ jobs:
           - platform: windows-latest
             artifact-name: floci-az-studio-windows.exe
             output-path: build/bin/floci-az-studio.exe
-          - platform: ubuntu-latest
-            artifact-name: floci-az-studio-linux
-            output-path: build/bin/floci-az-studio
-          - platform: macos-latest
-            artifact-name: floci-az-studio-macos
-            output-path: build/bin/floci-az-studio
 
     runs-on: ${{ matrix.platform }}
 
@@ -37,12 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-
-      - name: Install Linux dependencies
-        if: matrix.platform == 'ubuntu-latest'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev build-essential pkg-config
 
       - name: Install Wails CLI
         run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
@@ -83,7 +71,5 @@ jobs:
           prerelease: false
           files: |
             artifacts/**/*.exe
-            artifacts/**/floci-az-studio-linux
-            artifacts/**/floci-az-studio-macos
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
