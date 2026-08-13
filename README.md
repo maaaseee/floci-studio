@@ -1,108 +1,105 @@
 # Floci-az Studio — Sandbox de Aprendizaje Azure CLI
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Wails-v2-red?style=for-the-badge&logo=wails" alt="Wails Version" />
-  <img src="https://img.shields.io/badge/Go-1.18%2B-blue?style=for-the-badge&logo=go" alt="Go Version" />
-  <img src="https://img.shields.io/badge/HTML5-CSS3-orange?style=for-the-badge&logo=html5" alt="Frontend Tech" />
-  <img src="https://img.shields.io/badge/Azure_CLI-Supported-0089D6?style=for-the-badge&logo=microsoft-azure" alt="Azure CLI" />
+  <img src="build/appicon.png" alt="Floci-az Studio Logo" width="120" height="120" />
 </p>
 
-¡Bienvenido a **Floci-az Studio**! Este es un entorno de escritorio interactivo, visual y ultra-liviano diseñado para aprender, practicar y validar comandos de **Azure CLI** de forma 100% local, gratuita y sin necesidad de una suscripción de Azure o conexión a internet.
+<p align="center">
+  <img src="https://img.shields.io/badge/Wails-v2-red?style=flat-square&logo=wails" alt="Wails Version" />
+  <img src="https://img.shields.io/badge/Go-1.21%2B-blue?style=flat-square&logo=go" alt="Go Version" />
+  <img src="https://img.shields.io/badge/HTML5-CSS3-orange?style=flat-square&logo=html5" alt="Frontend Tech" />
+  <img src="https://img.shields.io/badge/Azure_CLI-Supported-0089D6?style=flat-square&logo=microsoft-azure" alt="Azure CLI" />
+</p>
 
-La aplicación utiliza **Go** y **Wails** en el backend, con una interfaz web moderna en el frontend basada en tecnologías limpias (HTML5, Vanilla CSS y Javascript). Se ejecuta nativamente en tu sistema operativo utilizando el WebView del sistema (WebView2 en Windows).
+## Propósito y Utilidad
+
+**Floci-az Studio** es una interfaz gráfica de escritorio (GUI) diseñada para la ejecución, análisis y aprendizaje de comandos de **Azure CLI** en un entorno local y gratuito. Mediante la integración transparente con el emulador `floci-az`, permite desplegar y validar servicios de infraestructura de nube de manera offline, eliminando la necesidad de contar con suscripciones activas a Microsoft Azure.
+
+La aplicación sirve como un playground y herramienta de entrenamiento interactiva que automatiza la inyección de credenciales locales en la terminal e inspecciona el estado de los recursos simulados.
 
 ---
 
-## 🛠️ Requisitos Previos Obligatorios
+## Arquitectura y Stack Tecnológico
+
+*   **Wails (v2)**: Framework principal utilizado para compilar una aplicación nativa híbrida. Facilita la comunicación bidireccional de baja latencia entre el backend en Go y la interfaz gráfica del frontend.
+*   **Go (Golang)**: Backend de la aplicación encargado de:
+    *   Verificar el estado del entorno en el sistema operativo host.
+    *   Interceptar los comandos de Azure CLI ingresados en la consola.
+    *   Consultar la API local del emulador para obtener la estructura de los recursos desplegados.
+*   **Frontend (HTML5 / Vanilla CSS / Vanilla JS)**: Interfaz de usuario que renderiza la shell de comandos, el autocompletado interactivo (IntelliSense), el visor gráfico de recursos en árbol, el explicador dinámico de parámetros de Azure y la ruta de retos estructurados.
+*   **PowerShell (Windows) / Bash (Unix)**: Utilizado por el backend para realizar validaciones nativas de dependencias en el PATH del sistema operativo.
+
+---
+
+## Requisitos de Ejecución
 
 > [!IMPORTANT]
-> Para poder abrir y utilizar Floci-az Studio, el sistema requiere los siguientes componentes configurados en tu máquina. La aplicación validará estos requisitos al arrancar:
+> Al iniciar, la aplicación verifica automáticamente la disponibilidad de las dependencias requeridas en el PATH del sistema. Si faltan, el acceso al playground se bloquea hasta su resolución.
 
-| Requisito | Propósito | ¿Cómo obtenerlo? |
+| Componente | Rol en el Proyecto | Guía de Instalación |
 | :--- | :--- | :--- |
-| **Floci-az (`floci-az`)** | Emulador local de los servicios de Azure (Storage, Cosmos DB, Key Vault, App Config). | Sigue las instrucciones oficiales de instalación en el repositorio oficial de **Floci-az**. |
-| **Azure CLI (`az`)** | Intérprete oficial de comandos necesario para procesar las llamadas de Azure. | Sigue la [guía de instalación de Microsoft Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli). |
-| **Docker Desktop** | Orquestador de contenedores. Requerido si ejecutas el emulador en contenedores. | Descárgalo de la [página oficial de Docker](https://www.docker.com/products/docker-desktop/). |
-
-> [!CAUTION]
-> **Bloqueo de Seguridad:** Si la aplicación no detecta el ejecutable `floci` o `floci-az` en tu PATH del sistema, bloqueará por completo el acceso a las herramientas del playground y te redirigirá a la página de instalación oficial para evitar fallos de ejecución.
+| **Floci-az (`floci-az`)** | CLI de emulación de servicios de Azure locales. | Consulte el repositorio oficial de **Floci-az**. |
+| **Azure CLI (`az`)** | Intérprete oficial requerido para ejecutar las llamadas de Azure. | Consulte la [Guía de Azure CLI de Microsoft](https://learn.microsoft.com/cli/azure/install-azure-cli). |
+| **Docker Desktop** | Orquestador de contenedores (requerido por el emulador backend). | Consulte la [Documentación de Docker](https://www.docker.com/products/docker-desktop/). |
 
 ---
 
-## 🚀 Características Principales
-
-*   **🧭 Guía Introductoria (Tour Interactivo)**: Un tour flotante con globos informativos que te muestra paso a paso la terminal, el visor de recursos, la cheatsheet y la ruta de aprendizaje, cambiando de pestañas automáticamente por ti. 
-*   **💻 Terminal & Playground con IntelliSense**: Ejecuta comandos `az` reales. Intercepta los comandos y los redirige automáticamente a tu emulador local. Cuenta con un dropdown IntelliSense controlado por teclado (`Tab`, flechas, `Enter`) que lee los nombres reales de tus recursos activos de la caché del visor para sugerir parámetros dinámicos.
-*   **📖 Explicador Dinámico de Comandos**: Desglosa en tiempo real el comando que estás escribiendo, analizando cada parámetro (`--name`, `--location`, `--sku`, etc.) en un lenguaje comprensible para acelerar tu curva de aprendizaje.
-*   **🌳 Visor de Recursos en Árbol**: Clasifica dinámicamente tu infraestructura local en carpetas fijas de servicios (Storage Accounts, Cosmos DB, Key Vaults, App Config, VMs, Containers). Se actualiza automáticamente cada vez que ejecutas un comando con éxito.
-*   **🎯 Ruta de Aprendizaje**: Un camino gamificado de 7 misiones consecutivas dibujadas con curvas Bézier dinámicas y checks vectoriales. Permite desplegar un panel lateral para cargar el comando base y verificar si has configurado correctamente los recursos en el emulador local.
+## Descarga del Ejecutable Compilado
 
 > [!TIP]
-> **Repetir el Tour:** Si deseas volver a realizar el tour interactivo en cualquier momento, haz clic en el botón **"Guía de Uso"** ubicado en la parte inferior del menú lateral (footer).
+> **Pipeline de GitHub Actions:** Cada actualización en la rama principal desencadena una compilación automatizada del binario de Windows en la nube.
+>
+> Para descargar el ejecutable listo para usar (sin instalar herramientas de desarrollo como Go o Node.js):
+> 1. Acceda a la pestaña **Actions** en el repositorio del proyecto en GitHub.
+> 2. Seleccione la ejecución más reciente del flujo **Build Floci-az Studio**.
+> 3. Descargue el archivo zip desde la sección **Artifacts** (`floci-az-studio-windows`).
+> 4. Descomprima el archivo y ejecute `floci-az-studio.exe`.
 
 ---
 
-## 📦 Descarga Directa (Sin compilar localmente)
+## Compilación y Desarrollo Local
 
-> [!TIP]
-> **GitHub Actions Automatizado:** No necesitas tener Go, Node.js ni Wails instalados en tu máquina local para usar la app. Cada vez que se realiza un push al repositorio, un pipeline de **GitHub Actions** compila la aplicación automáticamente.
-> 
-> Para descargar el ejecutable listo para usar:
-> 1. Ve a la pestaña **Actions** en la página de este repositorio en GitHub.
-> 2. Haz clic en la ejecución más reciente del workflow llamado **Build Floci-az Studio**.
-> 3. En la sección inferior **Artifacts**, haz clic para descargar `floci-az-studio-windows`.
-> 4. Descomprime el archivo zip descargado y ejecuta directamente `floci-az-studio.exe` sin dependencias de desarrollo adicionales.
-
----
-
-## 💻 Desarrollo y Compilación local
-
-Si deseas realizar modificaciones al código del Studio o compilarlo en tu máquina:
+Para realizar modificaciones en el código fuente de la aplicación:
 
 ### 1. Preparación del Entorno
-*   **Go (Golang 1.18+)**: Descárgalo de [golang.org](https://golang.org/dl/).
-*   **Node.js**: Necesario para compilar recursos del frontend en caliente.
-*   **Wails CLI**: Instálalo globalmente ejecutando en tu terminal:
+*   **Go (Golang 1.18+)**: Requerido para compilar el backend.
+*   **Node.js**: Requerido para procesar los assets del frontend.
+*   **Wails CLI**: Instalar globalmente con el comando:
     ```bash
     go install github.com/wailsapp/wails/v2/cmd/wails@latest
     ```
 
-### 2. Comandos Útiles de Compilación
-Dentro de la carpeta `tools/floci-studio/`:
+### 2. Comandos de Compilación
+Ejecutar dentro del directorio raíz del proyecto (`floci-studio/`):
 
-*   **Modo Desarrollo (Hot Reload)**:
-    Inicia la app en modo depuración. Cualquier cambio en archivos de Go o en el frontend (`js`, `css`, `html`) recargará la interfaz al instante.
+*   **Entorno de Desarrollo (Hot Reload)**:
     ```bash
     wails dev
     ```
-*   **Compilar para Producción**:
-    Compila el frontend y backend en un único binario liviano y optimizado (aproximadamente 10MB) listo para distribuir.
+    *Compila y levanta la aplicación. Los cambios realizados en Go, HTML, CSS o JS se reflejarán instantáneamente en la interfaz.*
+
+*   **Compilación para Producción**:
     ```bash
     wails build
     ```
-    El ejecutable final se guardará en `build/bin/floci-az-studio.exe`.
-
-> [!NOTE]
-> Al compilar con `wails build` en Windows, Wails ocultará automáticamente las ventanas de consola de comandos secundarias en segundo plano, proporcionando una experiencia limpia y fluida para el usuario final.
+    *Genera el ejecutable empaquetado y optimizado en `build/bin/floci-az-studio.exe` (~10MB).*
 
 ---
 
-## 📂 Estructura de Archivos del Proyecto
+## Estructura del Código Fuente
 
-Al realizar contribuciones en este subproyecto, asegúrate de mantener e incluir en tus commits los siguientes archivos fundamentales organizados en esta estructura:
-
-| Archivo / Directorio | Tipo | Propósito |
+| Archivo / Carpeta | Tipo | Función |
 | :--- | :--- | :--- |
-| [`app.go`](file:///tools/floci-studio/app.go) | Backend Go | Configuración principal y bindings de Wails (verificador de floci y apertura de URL). |
-| [`emulator.go`](file:///tools/floci-studio/emulator.go) | Backend Go | Control de arranque, apagado y estados del contenedor. |
-| [`executor.go`](file:///tools/floci-studio/executor.go) | Backend Go | Interceptor de ejecución de comandos. |
-| [`visualizer.go`](file:///tools/floci-studio/visualizer.go) | Backend Go | Consulta a la API del emulador para refrescar la infraestructura. |
-| [`auth.go`](file:///tools/floci-studio/auth.go) | Backend Go | Descubrimiento del Connection String de la sesión activa. |
-| [`frontend/index.html`](file:///tools/floci-studio/frontend/index.html) | Frontend | Maquetación general y componentes de onboarding/bloqueo. |
-| [`frontend/style.css`](file:///tools/floci-studio/frontend/style.css) | Frontend | Estilos globales, autocompletado, mapa Duolingo y globos flotantes. |
-| [`frontend/js/main.js`](file:///tools/floci-studio/frontend/js/main.js) | Frontend | Inicializador y ruteador de chequeo de prerrequisitos. |
-| [`frontend/js/tour.js`](file:///tools/floci-studio/frontend/js/tour.js) | Frontend | Lógica de la guía interactiva por pasos. |
-| [`frontend/js/playbook.js`](file:///tools/floci-studio/frontend/js/playbook.js) | Frontend | Renderizador del mapa y verificación de misiones. |
-| [`frontend/js/terminal.js`](file:///tools/floci-studio/frontend/js/terminal.js) | Frontend | Motor del IntelliSense de comandos. |
-| `wails.json` | Config | Archivo de configuración de Wails (parámetros de build). |
-| `.gitignore` | Config | Exclusor de binarios, logs temporales y dependencias no versionadas. |
+| [`app.go`](file:///app.go) | Backend Go | Entrypoint de bindings de Wails, verificación del PATH y apertura de enlaces. |
+| [`emulator.go`](file:///emulator.go) | Backend Go | Control de arranque, detención y comprobación de estado de floci. |
+| [`executor.go`](file:///executor.go) | Backend Go | Interceptor y parser de comandos de Azure CLI en ejecución. |
+| [`visualizer.go`](file:///visualizer.go) | Backend Go | Conexión con la API REST del emulador para la extracción de recursos. |
+| [`auth.go`](file:///auth.go) | Backend Go | Descubrimiento dinámico de Connection Strings de la sesión. |
+| [`frontend/index.html`](file:///frontend/index.html) | Frontend | Estructura base del Layout de la aplicación. |
+| [`frontend/style.css`](file:///frontend/style.css) | Frontend | Estilos globales, diseño responsivo, autocompletado y componentes visuales. |
+| [`frontend/js/main.js`](file:///frontend/js/main.js) | Frontend | Lógica de ruteo de inicio y verificación de prerrequisitos. |
+| [`frontend/js/tour.js`](file:///frontend/js/tour.js) | Frontend | Motor del tutorial guiado interactivo. |
+| [`frontend/js/playbook.js`](file:///frontend/js/playbook.js) | Frontend | Renderizado del mapa de aprendizaje y verificación de retos. |
+| [`frontend/js/terminal.js`](file:///frontend/js/terminal.js) | Frontend | Gestión de entrada de la consola, autocompletado e IntelliSense. |
+| `wails.json` | Configuración | Parámetros del compilador y metadatos de Wails. |
+| `.gitignore` | Configuración | Filtros de exclusión para evitar la subida de ejecutables, caches y logs locales. |
