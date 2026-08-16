@@ -27,3 +27,34 @@ function cleanCommandForDisplay(cmd) {
     if (!cmd) return "";
     return cmd.replace(/\s+--connection-string\s+("[^"]*"|'[^']*'|[^\s]+)/gi, '').trim();
 }
+
+// Helpers globales para campos de búsqueda interactivos
+window.clearSearchInput = function(inputId, filterFnName) {
+    const input = document.getElementById(inputId);
+    if (input) {
+        input.value = '';
+        const container = input.closest('.cheat-search-input-container') || input.closest('.visualizer-search-input-container');
+        if (container) {
+            const btn = container.querySelector('.clear-search-btn');
+            if (btn) btn.style.display = 'none';
+        }
+        if (filterFnName) {
+            const fn = filterFnName.split('.').reduce((o, i) => o[i], window);
+            if (typeof fn === 'function') fn('');
+        }
+        input.focus();
+    }
+};
+
+window.handleSearchInput = function(input, clearBtnId, filterFn) {
+    const container = input.closest('.cheat-search-input-container') || input.closest('.visualizer-search-input-container');
+    if (container) {
+        const btn = container.querySelector('.clear-search-btn');
+        if (btn) {
+            btn.style.display = input.value.trim().length > 0 ? 'block' : 'none';
+        }
+    }
+    if (typeof filterFn === 'function') {
+        filterFn(input.value);
+    }
+};

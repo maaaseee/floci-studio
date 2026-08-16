@@ -1,0 +1,199 @@
+/* ==========================================================================
+   PESTAÑA 5: CHEAT SHEET
+   ========================================================================== */
+.cheat-sheet-content {
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.cheat-section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    margin-top: 30px;
+    padding-left: 4px;
+    border-left: 2px solid var(--accent-blue);
+    padding-left: 10px;
+}
+
+.cheat-section-title:first-child {
+    margin-top: 0;
+}
+
+.cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.cheat-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+}
+
+.cheat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-blue);
+    box-shadow: var(--shadow-soft);
+}
+
+.cheat-card h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+}
+
+.cheat-card p {
+    font-size: 0.81rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+.cheat-card code {
+    display: block;
+    background-color: rgba(3, 7, 18, 0.4);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--accent-blue);
+    border: 1px solid var(--border-color);
+
+    /* Configuración para wrapping natural */
+    white-space: normal;
+    word-break: break-all;
+
+    /* Altura máxima inicial colapsada (oculta la segunda línea si se pasa) */
+    max-height: 38px;
+    overflow: hidden;
+
+    /* Transición suave para expandir max-height */
+    transition: max-height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* Al pasar el cursor, el bloque de código se desliza hacia abajo mostrando todo el comando */
+.cheat-card:hover code {
+    max-height: 90px;
+    /* Suficiente para comandos de hasta 3 líneas sin generar delay de transición */
+    background-color: rgba(56, 189, 248, 0.05);
+    border-color: rgba(56, 189, 248, 0.2);
+}
+
+.cheat-card-tag {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    background-color: rgba(3, 7, 18, 0.3);
+}
+
+/* Refactored Cheatsheet search bar elements from index.html inline styles */
+.cheat-search-wrapper {
+    position: sticky;
+    top: -36px;
+    background: var(--bg-dark);
+    padding: 14px 0;
+    margin-bottom: 24px;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cheat-search-input-container {
+    position: relative;
+    width: 100%;
+}
+
+.cheat-search-input-container .search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    stroke: var(--accent-blue);
+    stroke-width: 2.5;
+    transition: var(--transition);
+}
+
+#cheat-search-input {
+    width: 100%;
+    padding: 12px 18px 12px 44px;
+    font-size: 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.01);
+    color: var(--text-main);
+    transition: all 0.2s;
+}
+
+#cheat-categories-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.8rem;
+    width: 100%;
+    color: white;
+}
+
+/* Refactored category index links from cheatsheet.js */
+.btn-category-index {
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.74rem;
+    transition: all 0.2s ease;
+    font-weight: 600;
+}
+
+.btn-category-index:hover {
+    background: rgba(56, 189, 248, 0.06);
+    border-color: rgba(56, 189, 248, 0.2);
+    color: var(--accent-blue);
+}
+/* Botón para limpiar búsquedas */
+.clear-search-btn {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 4px;
+    display: none;
+    line-height: 1;
+    transition: color 0.15s;
+    z-index: 10;
+}
+
+.clear-search-btn:hover {
+    color: var(--accent-red);
+}

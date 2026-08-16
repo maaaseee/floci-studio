@@ -2,6 +2,7 @@ package main
 
 import (
 	"embed"
+	"os"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -12,6 +13,9 @@ import (
 var assets embed.FS
 
 func main() {
+	// Desactivar sugerencias de texto, corrector ortográfico y autocompletado nativo de WebView2 en Windows
+	os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--disable-features=AutofillKeyboardAccessory,WebviewAutofill --disable-spellcheck")
+
 	// 1. Crear una instancia de la estructura App que tiene la lógica de backend
 	app := NewApp()
 

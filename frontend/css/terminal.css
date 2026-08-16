@@ -1,0 +1,534 @@
+/* ==========================================================================
+   PESTAÑA 1: TERMINAL & LEARN
+   ========================================================================== */
+.playground-layout {
+    display: flex;
+    gap: 28px;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.console-panel {
+    flex: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    /* Permite reducir el ancho de forma responsiva en Flexbox */
+}
+
+.command-input-container {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    transition: var(--transition);
+}
+
+.command-input-container:focus-within {
+    border-color: rgba(56, 189, 248, 0.4);
+    box-shadow: 0 0 15px -3px rgba(56, 189, 248, 0.15);
+}
+
+.autocomplete-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 45px;
+    right: 120px;
+    background-color: #0b111e;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(56, 189, 248, 0.05);
+    margin-top: 5px;
+}
+
+.autocomplete-dropdown.hidden {
+    display: none;
+}
+
+.autocomplete-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+    transition: all 0.15s ease;
+}
+
+.autocomplete-item:last-child {
+    border-bottom: none;
+}
+
+.autocomplete-item.active,
+.autocomplete-item:hover {
+    background-color: rgba(56, 189, 248, 0.08);
+    color: var(--text-main);
+}
+
+.autocomplete-item .item-type {
+    font-size: 0.72rem;
+    color: rgba(56, 189, 248, 0.6);
+    background: rgba(56, 189, 248, 0.05);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(56, 189, 248, 0.1);
+}
+
+.prompt {
+    font-family: var(--font-mono);
+    color: var(--accent-blue);
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-right: 14px;
+    user-select: none;
+}
+
+#cmd-input {
+    background: none;
+    border: none;
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-size: 0.98rem;
+    flex-grow: 1;
+    min-width: 0;
+    margin-right: 12px;
+    outline: none;
+}
+
+#btn-run {
+    flex-shrink: 0;
+}
+
+.terminal-window {
+    background-color: #050811;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    min-width: 0;
+    /* Permite contraer el ancho en resoluciones bajas */
+}
+
+.terminal-header {
+    background-color: #0a0e1a;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.btn-copy-output:hover {
+    color: var(--text-main) !important;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dot.red {
+    background-color: var(--accent-red);
+}
+
+.dot.yellow {
+    background-color: var(--accent-yellow);
+}
+
+.dot.green {
+    background-color: var(--accent-green);
+}
+
+.terminal-title {
+    margin-left: 8px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.terminal-body {
+    flex-grow: 1;
+    padding: 20px;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #e2e8f0;
+    overflow-y: auto;
+    word-break: break-all;
+    /* Evita que palabras muy largas (como tokens) rompan el ancho */
+    user-select: text;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    /* Alinea los comandos y respuestas en la parte superior */
+    align-items: stretch;
+    /* Hace que tomen todo el ancho del contenedor */
+}
+
+/* Estilos de Entrada de Terminal Formateada */
+.terminal-entry {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+}
+
+.terminal-cmd-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    background-color: rgba(255, 255, 255, 0.02);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+.terminal-prompt-symbol {
+    color: var(--accent-blue);
+    font-weight: 700;
+}
+
+.terminal-cmd-text {
+    color: var(--text-main);
+    font-weight: 600;
+    flex-grow: 1;
+}
+
+.status-badge {
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.status-badge.success {
+    background-color: var(--accent-green-bg);
+    color: var(--accent-green);
+    border: 1px solid rgba(74, 222, 128, 0.15);
+}
+
+.status-badge.error {
+    background-color: rgba(248, 113, 113, 0.06);
+    color: var(--accent-red);
+    border: 1px solid rgba(248, 113, 113, 0.15);
+}
+
+.terminal-cmd-output {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.5;
+    background-color: rgba(3, 7, 18, 0.3);
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    margin-top: 6px;
+}
+
+.terminal-cmd-output.error {
+    color: var(--accent-red);
+    border-color: rgba(248, 113, 113, 0.12);
+    background-color: rgba(248, 113, 113, 0.02);
+}
+
+/* Explicador */
+.explanation-panel {
+    flex: 2;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    box-shadow: var(--shadow-soft);
+}
+
+.explanation-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+}
+
+.explanation-header h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.explanation-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.placeholder-text {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.exp-item {
+    background-color: rgba(3, 7, 18, 0.3);
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent-blue);
+    transition: var(--transition);
+}
+
+.exp-item:hover {
+    background-color: rgba(3, 7, 18, 0.5);
+}
+
+.exp-token {
+    font-family: var(--font-mono);
+    color: var(--accent-blue);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.exp-desc {
+    font-size: 0.82rem;
+    color: var(--text-atenuado);
+    line-height: 1.45;
+}
+
+/* Sugerencias de Autocompletado */
+.suggestions-container {
+    margin-top: 18px;
+    border-top: 1px dashed var(--border-color);
+    padding-top: 18px;
+}
+
+.suggestions-container h4 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+}
+
+.suggestions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+}
+
+.suggestion-btn {
+    background-color: rgba(56, 189, 248, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    text-align: left;
+    color: var(--text-main);
+    transition: var(--transition);
+    width: 100%;
+}
+
+.suggestion-btn:hover {
+    background-color: rgba(56, 189, 248, 0.08);
+    border-color: rgba(56, 189, 248, 0.25);
+    transform: translateX(2px);
+}
+
+.suggestion-token {
+    font-family: var(--font-mono);
+    color: var(--accent-blue);
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-block;
+    margin-right: 10px;
+}
+
+.suggestion-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   RESALTADO DE SINTAXIS JSON Y XML / INTERACTIVE XML HELPER
+   ========================================================================== */
+.json-key {
+    color: #818cf8;
+    /* Light Indigo for keys */
+    font-weight: 600;
+}
+
+.json-value-string {
+    color: #4ade80;
+    /* Accent Green for string values */
+}
+
+.json-value-number {
+    color: #f59e0b;
+    /* Orange/Yellow for number values */
+}
+
+.json-value-boolean {
+    color: #38bdf8;
+    /* Accent Blue for booleans */
+    font-weight: 700;
+}
+
+.json-value-null {
+    color: #94a3b8;
+    /* Muted gray for null */
+    font-style: italic;
+}
+
+.json-bracket {
+    color: #8892b0;
+    /* Muted steel blue-gray for brackets and braces */
+    font-weight: 600;
+}
+
+.json-colon,
+.json-comma {
+    color: #64748b;
+    /* Slate-500 for low intensity separators */
+    margin-right: 4px;
+}
+
+.xml-tag {
+    color: #f87171;
+    /* Tag name color */
+    font-weight: 600;
+}
+
+.xml-attr {
+    color: #38bdf8;
+    /* Attribute name color */
+}
+
+.xml-attr-val {
+    color: #4ade80;
+    /* Attribute value color */
+}
+
+.xml-comment {
+    color: #64748b;
+    /* Comment color */
+    font-style: italic;
+}
+
+.xml-resource-helper {
+    background-color: rgba(3, 7, 18, 0.4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-top: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.xml-resource-helper .helper-title {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 8px;
+    font-weight: 500;
+}
+
+.xml-resource-helper .helper-files-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.xml-resource-helper .helper-file-item {
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--transition);
+}
+
+.xml-resource-helper .helper-file-item:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.xml-resource-helper .file-info {
+    display: flex;
+    align-items: center;
+    font-size: 0.84rem;
+}
+
+.xml-resource-helper .file-name {
+    font-family: var(--font-mono);
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+.xml-resource-helper .file-meta {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-left: 8px;
+}
+
+.xml-resource-helper .btn-open-file {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent-blue);
+    background-color: rgba(56, 189, 248, 0.06);
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.xml-resource-helper .btn-open-file:hover {
+    background-color: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.3);
+    color: var(--text-main);
+}
+
+/* Foco y efectos para la barra de búsqueda del recetario */
+#cheat-search-input:focus {
+    outline: none;
+    border-color: var(--accent-blue) !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.15);
+}

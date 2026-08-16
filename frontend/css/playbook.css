@@ -1,0 +1,322 @@
+/* ==========================================================================
+   PESTAÑA 3: PLAYBOOK (RETOS GAMIFICADOS)
+   ========================================================================== */
+.playbook-layout {
+    display: flex;
+    gap: 28px;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.missions-sidebar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+}
+
+.mission-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.mission-card:hover {
+    border-color: var(--border-hover);
+    background-color: rgba(255, 255, 255, 0.01);
+}
+
+.mission-card.active {
+    border-color: var(--accent-blue);
+    background-color: rgba(56, 189, 248, 0.02);
+}
+
+.mission-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.mission-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-icon {
+    font-size: 0.85rem;
+}
+
+.mission-card h4 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.mission-card p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+.missions-sidebar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    position: relative;
+    padding-left: 30px;
+    padding-right: 10px;
+}
+
+.missions-sidebar::before {
+    content: '';
+    position: absolute;
+    top: 30px;
+    bottom: 30px;
+    left: 15px;
+    width: 2px;
+    background: linear-gradient(to bottom, rgba(56, 189, 248, 0.4), rgba(255, 255, 255, 0.05));
+    z-index: 1;
+}
+
+.mission-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 2;
+}
+
+.mission-card::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -20px;
+    width: 14px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-50%);
+    transition: background-color 0.25s ease;
+}
+
+.mission-card::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -26px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bg-dark);
+    border: 2px solid var(--border-color);
+    transform: translateY(-50%);
+    transition: all 0.25s ease;
+}
+
+.mission-card:hover {
+    border-color: var(--border-hover);
+    background-color: rgba(255, 255, 255, 0.01);
+    transform: translateX(3px);
+}
+
+.mission-card.active {
+    border-color: var(--accent-blue);
+    background-color: rgba(56, 189, 248, 0.03);
+    box-shadow: 0 0 15px -3px rgba(56, 189, 248, 0.1);
+}
+
+.mission-card.active::after {
+    border-color: var(--accent-blue);
+    background-color: var(--accent-blue);
+    box-shadow: 0 0 8px var(--accent-blue);
+}
+
+.mission-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.mission-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-icon {
+    font-size: 0.85rem;
+}
+
+.mission-detail-panel {
+    flex: 2;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: var(--shadow-soft);
+    overflow-y: auto;
+}
+
+.mission-detail-panel h2 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.m-description {
+    font-size: 0.92rem;
+    color: var(--text-atenuado);
+    line-height: 1.5;
+}
+
+.m-goals-box,
+.m-hint-box {
+    background-color: rgba(3, 7, 18, 0.25);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px;
+}
+
+.m-goals-box h4,
+.m-hint-box h4 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.m-goals-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.goal-item {
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.goal-checkbox {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--text-muted);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.goal-item.done {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.goal-item.done .goal-checkbox {
+    background-color: var(--accent-green);
+    border-color: var(--accent-green);
+    background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><polyline points="20 6 9 17 4 12"></polyline></svg>');
+    background-size: 10px;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.m-hint-box {
+    border-left: 3px solid var(--accent-yellow);
+    background-color: var(--accent-yellow-bg);
+}
+
+.m-hint-box p {
+    font-size: 0.85rem;
+    color: var(--text-atenuado);
+    line-height: 1.45;
+}
+
+.m-action-box {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+
+
+/* ==========================================================================
+   ROADMAP ESTILO DUOLINGO
+   ========================================================================== */
+.playbook-roadmap-path {
+    position: relative;
+}
+
+.roadmap-stone-btn {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3);
+    outline: none;
+}
+
+.roadmap-stone-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.roadmap-stone-btn.completed {
+    background-color: var(--accent-green);
+    color: #030712;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+}
+
+.roadmap-stone-btn.active {
+    background-color: var(--accent-blue);
+    color: #030712;
+    border: 3px solid #ffffff;
+    animation: activeStonePulse 2s infinite;
+}
+
+.roadmap-stone-btn.locked {
+    background-color: #1e293b;
+    color: rgba(255, 255, 255, 0.2);
+    border: 3px solid rgba(255, 255, 255, 0.05);
+    cursor: not-allowed;
+}
+
+@keyframes activeStonePulse {
+    0% { box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(56, 189, 248, 0.4); }
+    70% { box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3), 0 0 0 12px rgba(56, 189, 248, 0); }
+    100% { box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+.playbook-drawer {
+    transform: translateX(100%);
+}
+
+.playbook-drawer:not(.closed) {
+    transform: translateX(0);
+}

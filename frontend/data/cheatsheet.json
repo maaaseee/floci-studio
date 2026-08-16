@@ -1,0 +1,268 @@
+[
+  {
+    "sectionTitle": "1. Configuración General y Grupos",
+    "cards": [
+      {
+        "cmd": "--version",
+        "tag": "info",
+        "title": "Versión de la CLI",
+        "description": "Muestra la versión instalada de Azure CLI y sus dependencias.",
+        "code": "az --version"
+      },
+      {
+        "cmd": "--help",
+        "tag": "info",
+        "title": "Ayuda General",
+        "description": "Lista todos los grupos de comandos disponibles en la CLI.",
+        "code": "az --help"
+      },
+      {
+        "cmd": "group create --name sandbox-rg --location eastus",
+        "tag": "crear",
+        "title": "Crear Grupo de Recursos",
+        "description": "Base lógica esencial para organizar todos los recursos en Azure.",
+        "code": "az group create --name sandbox-rg --location eastus"
+      },
+      {
+        "cmd": "group list",
+        "tag": "listar",
+        "title": "Listar Grupos de Recursos",
+        "description": "Muestra todos los grupos de recursos en formato tabla.",
+        "code": "az group list"
+      },
+      {
+        "cmd": "group delete --name sandbox-rg --yes --no-wait",
+        "tag": "eliminar",
+        "title": "Eliminar Grupo de Recursos",
+        "description": "Borra un grupo y todos sus recursos asociados de manera asíncrona.",
+        "code": "az group delete --name sandbox-rg --yes --no-wait"
+      }
+    ]
+  },
+  {
+    "sectionTitle": "2. Cuentas de Almacenamiento (Storage)",
+    "cards": [
+      {
+        "cmd": "storage account create --name devstoreaccount1 --resource-group sandbox-rg --location eastus",
+        "tag": "crear",
+        "title": "Crear Cuenta de Almacenamiento",
+        "description": "Entidad base necesaria para guardar blobs, tablas y colas.",
+        "code": "az storage account create --name devstoreaccount1 --resource-group sandbox-rg --location eastus"
+      },
+      {
+        "cmd": "storage account list",
+        "tag": "listar",
+        "title": "Listar Cuentas de Storage",
+        "description": "Lista las cuentas de almacenamiento creadas en la sesión.",
+        "code": "az storage account list"
+      },
+      {
+        "cmd": "storage container create --name imagenes-hardware --account-name devstoreaccount1",
+        "tag": "crear",
+        "title": "Crear Contenedor de Blobs",
+        "description": "Carpeta lógica pública o privada para subir y organizar archivos.",
+        "code": "az storage container create --name imagenes-hardware --account-name devstoreaccount1"
+      },
+      {
+        "cmd": "storage container list --account-name devstoreaccount1",
+        "tag": "listar",
+        "title": "Listar Contenedores de Blobs",
+        "description": "Muestra los contenedores de blob creados dentro de una cuenta.",
+        "code": "az storage container list --account-name devstoreaccount1"
+      },
+      {
+        "cmd": "storage container delete --name imagenes-hardware --account-name devstoreaccount1",
+        "tag": "eliminar",
+        "title": "Eliminar Contenedor",
+        "description": "Borra un contenedor de blobs y todo su contenido físico y lógico.",
+        "code": "az storage container delete --name imagenes-hardware --account-name devstoreaccount1"
+      },
+      {
+        "cmd": "storage blob list --account-name devstoreaccount1 --container-name imagenes-hardware",
+        "tag": "listar",
+        "title": "Listar Blobs en Contenedor",
+        "description": "Lista los archivos y recursos subidos dentro de un contenedor.",
+        "code": "az storage blob list --account-name devstoreaccount1 --container-name imagenes-hardware"
+      },
+      {
+        "cmd": "storage blob download --account-name devstoreaccount1 --container-name imagenes-hardware --name logs.json",
+        "tag": "listar",
+        "title": "Ver Contenido de un Archivo (Blob)",
+        "description": "Muestra los registros y contenido de un archivo JSON o de texto en el Storage.",
+        "code": "az storage blob download --account-name devstoreaccount1 --container-name imagenes-hardware --name logs.json"
+      },
+      {
+        "cmd": "storage blob service-properties update --account-name devstoreaccount1 --static-website --index-document index.html --error-document 404.html",
+        "tag": "crear",
+        "title": "Habilitar Sitio Web Estático",
+        "description": "Activa el modo estático para servir HTML/CSS/JS directamente.",
+        "code": "az storage blob service-properties update --account-name devstoreaccount1 --static-website --index-document index.html --error-document 404.html"
+      }
+    ]
+  },
+  {
+    "sectionTitle": "3. Bases de Datos (SQL & NoSQL)",
+    "cards": [
+      {
+        "cmd": "postgres flexible-server create --resource-group sandbox-rg --name my-postgres --admin-user myadmin --admin-password 'myPassword123'",
+        "tag": "crear",
+        "title": "Crear Servidor PostgreSQL",
+        "description": "Crea una base de datos PostgreSQL administrada en la modalidad Flexible Server.",
+        "code": "az postgres flexible-server create --resource-group sandbox-rg --name my-postgres --admin-user myadmin --admin-password 'myPassword123'"
+      },
+      {
+        "cmd": "postgres flexible-server list --resource-group sandbox-rg",
+        "tag": "listar",
+        "title": "Listar PostgreSQL Servers",
+        "description": "Lista los servidores de PostgreSQL creados en el grupo de recursos.",
+        "code": "az postgres flexible-server list --resource-group sandbox-rg"
+      },
+      {
+        "cmd": "mysql flexible-server create --resource-group sandbox-rg --name my-mysql --admin-user myadmin --admin-password 'myPassword123'",
+        "tag": "crear",
+        "title": "Crear Servidor MySQL",
+        "description": "Levanta un servidor administrado de MySQL flexible con credenciales básicas.",
+        "code": "az mysql flexible-server create --resource-group sandbox-rg --name my-mysql --admin-user myadmin --admin-password 'myPassword123'"
+      },
+      {
+        "cmd": "mysql flexible-server list --resource-group sandbox-rg",
+        "tag": "listar",
+        "title": "Listar MySQL Servers",
+        "description": "Muestra los servidores MySQL activos en tu suscripción local.",
+        "code": "az mysql flexible-server list --resource-group sandbox-rg"
+      },
+      {
+        "cmd": "cosmosdb create --name sandbox-cosmos-nosql --resource-group sandbox-rg",
+        "tag": "crear",
+        "title": "Crear Servidor Cosmos DB",
+        "description": "Motor NoSQL con soporte de APIs para SQL, MongoDB y Cassandra.",
+        "code": "az cosmosdb create --name sandbox-cosmos-nosql --resource-group sandbox-rg"
+      },
+      {
+        "cmd": "cosmosdb list",
+        "tag": "listar",
+        "title": "Listar Servidores Cosmos DB",
+        "description": "Lista las cuentas de bases de datos Cosmos DB instanciadas.",
+        "code": "az cosmosdb list"
+      },
+      {
+        "cmd": "cosmosdb sql database create --account-name sandbox-cosmos-nosql --resource-group sandbox-rg --name telemetria-db",
+        "tag": "crear",
+        "title": "Crear DB Cosmos SQL",
+        "description": "Base de datos Cosmos DB estructurada para almacenar registros JSON.",
+        "code": "az cosmosdb sql database create --account-name sandbox-cosmos-nosql --resource-group sandbox-rg --name telemetria-db"
+      },
+      {
+        "cmd": "cosmosdb mongodb database create --account-name sandbox-cosmos-mongo --resource-group sandbox-rg --name my-mongo-db",
+        "tag": "crear",
+        "title": "Crear DB MongoDB (Cosmos)",
+        "description": "Crea una base de datos NoSQL de MongoDB simulada dentro de Cosmos DB.",
+        "code": "az cosmosdb mongodb database create --account-name sandbox-cosmos-mongo --resource-group sandbox-rg --name my-mongo-db"
+      },
+      {
+        "cmd": "cosmosdb mongodb collection create --account-name sandbox-cosmos-mongo --resource-group sandbox-rg --database-name my-mongo-db --name my-collection",
+        "tag": "crear",
+        "title": "Crear Colección MongoDB (Cosmos)",
+        "description": "Crea una colección lógica para almacenar documentos JSON en MongoDB.",
+        "code": "az cosmosdb mongodb collection create --account-name sandbox-cosmos-mongo --resource-group sandbox-rg --database-name my-mongo-db --name my-collection"
+      }
+    ]
+  },
+  {
+    "sectionTitle": "4. Seguridad y Secretos (Key Vault)",
+    "cards": [
+      {
+        "cmd": "keyvault create --name sandbox-kv --resource-group sandbox-rg --location eastus",
+        "tag": "crear",
+        "title": "Crear Key Vault",
+        "description": "Almacén cifrado seguro para contraseñas, certificados y claves de API.",
+        "code": "az keyvault create --name sandbox-kv --resource-group sandbox-rg --location eastus"
+      },
+      {
+        "cmd": "keyvault list",
+        "tag": "listar",
+        "title": "Listar Key Vaults",
+        "description": "Muestra todos los almacenes de secretos disponibles.",
+        "code": "az keyvault list"
+      },
+      {
+        "cmd": "keyvault secret set --vault-name sandbox-kv --name database-password --value 'sandboxSuperPass2026'",
+        "tag": "crear",
+        "title": "Crear Secreto en Vault",
+        "description": "Guarda una contraseña de forma segura y cifrada dentro del Key Vault.",
+        "code": "az keyvault secret set --vault-name sandbox-kv --name database-password --value 'sandboxSuperPass2026'"
+      },
+      {
+        "cmd": "keyvault secret list --vault-name sandbox-kv",
+        "tag": "listar",
+        "title": "Listar Secretos de un Vault",
+        "description": "Muestra las llaves y secretos registrados dentro del almacén.",
+        "code": "az keyvault secret list --vault-name sandbox-kv"
+      }
+    ]
+  },
+  {
+    "sectionTitle": "5. Cómputo y Máquinas Virtuales (VMs)",
+    "cards": [
+      {
+        "cmd": "vm create --resource-group sandbox-rg --name sandbox-servidor --image Win2022Datacenter --admin-username azureuser --admin-password 'SecretPass123!'",
+        "tag": "crear",
+        "title": "Crear Máquina Virtual",
+        "description": "Despliega un servidor virtualizado de prueba (Windows Server 2022).",
+        "code": "az vm create --resource-group sandbox-rg --name sandbox-servidor --image Win2022Datacenter --admin-username azureuser --admin-password 'SecretPass123!'"
+      },
+      {
+        "cmd": "vm list",
+        "tag": "listar",
+        "title": "Listar Máquinas Virtuales",
+        "description": "Lista todas las máquinas virtuales creadas en la sesión actual.",
+        "code": "az vm list"
+      }
+    ]
+  },
+  {
+    "sectionTitle": "6. Contenedores Docker (ACI)",
+    "cards": [
+      {
+        "cmd": "container create --resource-group sandbox-rg --name backend-app --image sandbox-backend:latest --ports 8080",
+        "tag": "crear",
+        "title": "Crear Instancia de Contenedor",
+        "description": "Despliega y ejecuta una imagen de Docker en Azure Container Instances (ACI).",
+        "code": "az container create --resource-group sandbox-rg --name backend-app --image sandbox-backend:latest --ports 8080"
+      },
+      {
+        "cmd": "container list",
+        "tag": "listar",
+        "title": "Listar Contenedores (ACI)",
+        "description": "Lista todas las instancias de contenedor (ACI) activas en el sistema.",
+        "code": "az container list"
+      }
+    ]
+  },
+  {
+    "sectionTitle": "7. Configuraciones y Features (App Config)",
+    "cards": [
+      {
+        "cmd": "appconfig create --name sandbox-config --resource-group sandbox-rg --location eastus",
+        "tag": "crear",
+        "title": "Crear App Configuration",
+        "description": "Panel centralizado para feature flags y variables dinámicas del sistema.",
+        "code": "az appconfig create --name sandbox-config --resource-group sandbox-rg --location eastus"
+      },
+      {
+        "cmd": "appconfig list",
+        "tag": "listar",
+        "title": "Listar Tiendas App Config",
+        "description": "Muestra las tiendas de configuración de aplicaciones disponibles.",
+        "code": "az appconfig list"
+      },
+      {
+        "cmd": "appconfig kv set --name sandbox-config --key 'FeatureFlags:BetaMode' --value 'true' --yes",
+        "tag": "crear",
+        "title": "Crear Feature Flag en Config",
+        "description": "Activa o desactiva funcionalidades en caliente sin redesplegar código.",
+        "code": "az appconfig kv set --name sandbox-config --key 'FeatureFlags:BetaMode' --value 'true' --yes"
+      }
+    ]
+  }
+]

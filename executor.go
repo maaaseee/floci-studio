@@ -17,6 +17,12 @@ func isCommandSafe(command string) (bool, string) {
 	trimmed := strings.TrimSpace(command)
 	lower := strings.ToLower(trimmed)
 
+	// Prepend "az " if the user typed the command without it (since the terminal prompt already has "az >")
+	if !strings.HasPrefix(lower, "az ") && !strings.HasPrefix(lower, "az\t") && lower != "az" {
+		trimmed = "az " + trimmed
+		lower = "az " + strings.ToLower(trimmed)
+	}
+
 	if !strings.HasPrefix(lower, "az ") && !strings.HasPrefix(lower, "az\t") && lower != "az" {
 		return false, "El comando debe comenzar con 'az '"
 	}
@@ -43,6 +49,13 @@ func (a *App) ExecuteAzureCommand(command string) (map[string]interface{}, error
 		return nil, fmt.Errorf("el comando está vacío")
 	}
 
+	// VALIDAR SEGURIDAD
+	if safe, errMsg := isCommandSafe(command); !safe {
+		result["error"] = errMsg
+		result["output"] = errMsg
+		return result, nil
+	}
+
 	// Normalizar el comando quitando "az " inicial
 	cleanCmd := command
 	if strings.HasPrefix(cleanCmd, "az ") {
@@ -63,153 +76,59 @@ func (a *App) ExecuteAzureCommand(command string) (map[string]interface{}, error
 		}
 	}
 
+	var method string
 	var url string
-	var method string = "GET"
-	var bodyStr string = ""
+	var bodyStr string
+	var err error
+	found := false
 
 	// Despachar según el tipo de comando
 	lowerCmd := strings.ToLower(cleanCmd)
-	
-	if strings.HasPrefix(lowerCmd, "group create") {
-		name := argsMap["--name"]
-		url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/%s?api-version=2021-04-01", name)
-		method = "PUT"
-		bodyStr = `{"location":"` + argsMap["--location"] + `"}`
 
-	} else if strings.HasPrefix(lowerCmd, "storage account create") {
-		name := argsMap["--name"]
-		rg := argsMap["--resource-group"]
-		loc := argsMap["--location"]
-		url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.Storage/storageAccounts/%s?api-version=2021-09-01", rg, name)
-		method = "PUT"
-		bodyStr = fmt.Sprintf(`{"location":"%s","sku":{"name":"Standard_LRS"},"kind":"StorageV2"}`, loc)
-
-	} else if strings.HasPrefix(lowerCmd, "storage container create") {
-		name := argsMap["--name"]
-		acc := argsMap["--account-name"]
-		url = fmt.Sprintf("http://localhost:4577/%s/%s?restype=container", acc, name)
-		method = "PUT"
-
-	} else if strings.HasPrefix(lowerCmd, "keyvault create") {
-		name := argsMap["--name"]
-		rg := argsMap["--resource-group"]
-		loc := argsMap["--location"]
-		url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.KeyVault/vaults/%s?api-version=2021-10-01", rg, name)
-		method = "PUT"
-		bodyStr = fmt.Sprintf(`{"location":"%s","properties":{"sku":{"family":"A","name":"standard"},"tenantId":"00000000-0000-0000-0000-000000000000"}}`, loc)
-
-	} else if strings.HasPrefix(lowerCmd, "keyvault secret set") {
-		vault := argsMap["--vault-name"]
-		name := argsMap["--name"]
-		val := argsMap["--value"]
-		url = fmt.Sprintf("http://localhost:4577/%s-keyvault/secrets/%s?api-version=7.4", vault, name)
-		method = "PUT"
-		bodyStr = fmt.Sprintf(`{"value":"%s"}`, val)
-
-	} else if strings.HasPrefix(lowerCmd, "appconfig create") {
-		name := argsMap["--name"]
-		rg := argsMap["--resource-group"]
-		loc := argsMap["--location"]
-		url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.AppConfiguration/configurationStores/%s?api-version=2020-06-01", rg, name)
-		method = "PUT"
-		bodyStr = fmt.Sprintf(`{"location":"%s","sku":{"name":"Standard"}}`, loc)
-
-	} else if strings.HasPrefix(lowerCmd, "appconfig kv set") {
-		config := argsMap["--name"]
-		key := argsMap["--key"]
-		val := argsMap["--value"]
-		url = fmt.Sprintf("http://localhost:4577/%s-appconfig/kv/%s?api-version=1.0", config, key)
-		method = "PUT"
-		bodyStr = fmt.Sprintf(`{"value":"%s"}`, val)
-
-	} else if strings.HasPrefix(lowerCmd, "cosmosdb create") {
-		name := argsMap["--name"]
-		rg := argsMap["--resource-group"]
-		url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.DocumentDB/databaseAccounts/%s?api-version=2021-10-15", rg, name)
-		method = "PUT"
-		bodyStr = `{"location":"eastus","properties":{"databaseAccountOfferType":"Standard"}}`
-
-	} else if strings.HasPrefix(lowerCmd, "cosmosdb sql database create") {
-		acc := argsMap["--account-name"]
-		rg := argsMap["--resource-group"]
-		name := argsMap["--name"]
-		url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.DocumentDB/databaseAccounts/%s/sqlDatabases/%s?api-version=2021-10-15", rg, acc, name)
-		method = "PUT"
-		bodyStr = fmt.Sprintf(`{"properties":{"resource":{"id":"%s"}}}`, name)
-
-	} else if strings.HasPrefix(lowerCmd, "storage container delete") {
-		name := argsMap["--name"]
-		acc := argsMap["--account-name"]
-		url = fmt.Sprintf("http://localhost:4577/%s/%s?restype=container", acc, name)
-		method = "DELETE"
-
-	} else if strings.HasPrefix(lowerCmd, "storage blob service-properties update") {
-		acc := argsMap["--account-name"]
-		url = fmt.Sprintf("http://localhost:4577/%s?restype=service&comp=properties", acc)
-		method = "PUT"
-		indexDoc := argsMap["--index-document"]
-		errDoc := argsMap["--error-document"]
-		bodyStr = fmt.Sprintf(`<?xml version="1.0" encoding="utf-8"?>
-<StorageServiceProperties>
-    <StaticWebsite>
-        <Enabled>true</Enabled>
-        <IndexDocument>%s</IndexDocument>
-        <ErrorDocument404Path>%s</ErrorDocument404Path>
-    </StaticWebsite>
-</StorageServiceProperties>`, indexDoc, errDoc)
-
-	} else if strings.HasPrefix(lowerCmd, "group delete") {
-		name := argsMap["--name"]
-		url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/%s?api-version=2021-04-01", name)
-		method = "DELETE"
-
-	} else if strings.HasPrefix(lowerCmd, "vm create") {
-		name := argsMap["--name"]
-		rg := argsMap["--resource-group"]
-		user := argsMap["--admin-username"]
-		pass := argsMap["--admin-password"]
-		url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.Compute/virtualMachines/%s?api-version=2021-07-01", rg, name)
-		method = "PUT"
-		bodyStr = fmt.Sprintf(`{"location":"eastus","properties":{"hardwareProfile":{"vmSize":"Standard_DS1_v2"},"storageProfile":{"imageReference":{"publisher":"MicrosoftWindowsServer","offer":"WindowsServer","sku":"2022-datacenter","version":"latest"}},"osProfile":{"computerName":"%s","adminUsername":"%s","adminPassword":"%s"}}}`, name, user, pass)
-
-	} else if strings.HasPrefix(lowerCmd, "container create") {
-		name := argsMap["--name"]
-		rg := argsMap["--resource-group"]
-		img := argsMap["--image"]
-		url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerInstance/containerGroups/%s?api-version=2021-10-01", rg, name)
-		method = "PUT"
-		bodyStr = fmt.Sprintf(`{"location":"eastus","properties":{"containers":[{"name":"%s","properties":{"image":"%s","ports":[{"port":8080}],"resources":{"requests":{"cpu":1.0,"memoryInGB":1.5}}}}],"osType":"Linux","ipAddress":{"type":"Public","ports":[{"protocol":"TCP","port":8080}]}}}`, name, img)
-
-	} else {
-		// Fallback genérico para listar y otros comandos usando GET
-		if strings.Contains(lowerCmd, "group list") {
-			url = "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups?api-version=2021-04-01"
-		} else if strings.Contains(lowerCmd, "storage account list") {
-			url = "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Storage/storageAccounts?api-version=2021-09-01"
-		} else if strings.Contains(lowerCmd, "storage container list") {
-			acc := argsMap["--account-name"]
-			url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/automata-rg/providers/Microsoft.Storage/storageAccounts/%s/blobServices/default/containers?api-version=2021-09-01", acc)
-		} else if strings.Contains(lowerCmd, "storage blob list") {
-			acc := argsMap["--account-name"]
-			container := argsMap["--container-name"]
-			url = fmt.Sprintf("http://localhost:4577/%s/%s?restype=container&comp=list", acc, container)
-		} else if strings.Contains(lowerCmd, "keyvault list") {
-			url = "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.KeyVault/vaults?api-version=2021-10-01"
-		} else if strings.Contains(lowerCmd, "keyvault secret list") {
-			vault := argsMap["--vault-name"]
-			url = fmt.Sprintf("http://localhost:4577/%s-keyvault/secrets?api-version=7.4", vault)
+	// Ejecutar directamente si se trata de un comando de ayuda o versión
+	if lowerCmd == "version" || lowerCmd == "--version" || strings.Contains(lowerCmd, "help") || strings.HasSuffix(lowerCmd, " -h") || lowerCmd == "-h" {
+		var cmd *exec.Cmd
+		if runtime.GOOS == "windows" {
+			cmd = exec.Command("powershell", "-Command", "az " + cleanCmd)
 		} else {
-			result["error"] = "Comando no soportado en modo REST"
-			result["output"] = "El comando requiere traducción a REST. Por favor utiliza los comandos sugeridos en el recetario."
+			cmd = exec.Command("bash", "-c", "az " + cleanCmd)
+		}
+		hideConsoleWindow(cmd)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			result["success"] = false
+			result["output"] = string(out)
+			result["error"] = err.Error()
 			return result, nil
 		}
+		result["success"] = true
+		result["output"] = string(out)
+		return result, nil
+	}
+
+	// Buscar traductor registrado
+	for _, cmdDef := range commandRegistry {
+		if cmdDef.Matcher(lowerCmd) {
+			method, url, bodyStr, err = cmdDef.Translator(cleanCmd, argsMap)
+			if err != nil {
+				result["error"] = err.Error()
+				return result, nil
+			}
+			found = true
+			break
+		}
+	}
+
+	if !found {
+		result["error"] = "Comando no soportado en modo REST"
+		result["output"] = "El comando requiere traducción a REST. Por favor utiliza los comandos sugeridos en el recetario."
+		return result, nil
 	}
 
 	a.writeLog("REST-CMD", fmt.Sprintf("Ejecutando REST %s -> %s", method, url))
 
 	// Realizar la petición HTTP
 	var req *http.Request
-	var err error
 	if bodyStr != "" {
 		req, err = http.NewRequest(method, url, strings.NewReader(bodyStr))
 	} else {

@@ -90,10 +90,17 @@ func (a *App) checkCommandExists(name string) bool {
 	return false
 }
 
-// OpenOfficialWebsite abre el navegador del sistema con la URL oficial de floci-az / Automata-Gear.
+// OpenOfficialWebsite abre el navegador del sistema con la URL oficial de floci-az.
 func (a *App) OpenOfficialWebsite() {
 	if a.ctx != nil {
-		wailsRuntime.BrowserOpenURL(a.ctx, "https://github.com/maaaseee/Automata-Gear")
+		wailsRuntime.BrowserOpenURL(a.ctx, "https://floci.io/az/")
+	}
+}
+
+// OpenURL abre cualquier URL en el navegador del sistema.
+func (a *App) OpenURL(url string) {
+	if a.ctx != nil {
+		wailsRuntime.BrowserOpenURL(a.ctx, url)
 	}
 }
 
