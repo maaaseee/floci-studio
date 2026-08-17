@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  floci-az:
+    image: floci-az:latest # Reemplazar por tu imagen local o tag si difiere
+    container_name: floci-az
+    ports:
+      - "4577:4577"
+    environment:
+      # Modo de almacenamiento por defecto: hybrid (RAM con flush a disco cada 5s)
+      FLOCI_AZ_STORAGE_MODE: hybrid
+      
+      # Ruta interna de persistencia dentro del contenedor
+      FLOCI_AZ_STORAGE_PERSISTENT_PATH: /app/data
+      
+      # Opciones adicionales de tuning para WAL e Híbrido (opcional)
+      FLOCI_AZ_STORAGE_HYBRID_FLUSH_INTERVAL_MS: 5000 
+      FLOCI_AZ_STORAGE_WAL_COMPACTION_INTERVAL_MS: 30000 
+    volumes:
+      # Monta la carpeta en el directorio de usuario (~/.floci-studio/data) para no llenar el repo
+      - ${USERPROFILE:-~}/.floci-studio/data:/app/data
+    restart: always

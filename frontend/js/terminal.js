@@ -390,11 +390,28 @@ const COMMAND_GRAMMAR = {
     },
     "vm": {
         "create": ["--resource-group", "--name", "--image", "--admin-username", "--admin-password"],
-        "list": null
+        "list": null,
+        "show": ["--resource-group", "--name"],
+        "start": ["--resource-group", "--name"],
+        "stop": ["--resource-group", "--name"],
+        "restart": ["--resource-group", "--name"],
+        "resize": ["--resource-group", "--name", "--size"],
+        "update": ["--resource-group", "--name", "--set"],
+        "delete": ["--resource-group", "--name", "--yes"]
     },
-    "container": {
-        "create": ["--resource-group", "--name", "--image", "--ports"],
-        "list": null
+    "acr": {
+        "create": ["--resource-group", "--name", "--sku"],
+        "delete": ["--resource-group", "--name"],
+        "show": ["--resource-group", "--name"],
+        "update": ["--resource-group", "--name", "--set"],
+        "list": ["--resource-group"],
+        "credential": {
+            "show": ["--resource-group", "--name"],
+            "renew": ["--resource-group", "--name", "--password-name"]
+        },
+        "import": ["--name", "--source", "--image"],
+        "show-usage": ["--resource-group", "--name"],
+        "check-name": ["--name"]
     },
     "postgres": {
         "flexible-server": {

@@ -54,7 +54,7 @@ const CLI_SUGGESTIONS = {
         { token: "cosmosdb", desc: "Administrar bases de datos NoSQL Cosmos DB" },
         { token: "appconfig", desc: "Administrar configuraciones y feature flags en App Configuration" },
         { token: "vm", desc: "Desplegar y gestionar servidores virtuales (Virtual Machines)" },
-        { token: "container", desc: "Crear y gestionar instancias de contenedor Docker (ACI)" }
+        { token: "acr", desc: "Administrar registros de contenedores privados (ACR)" }
     ],
     "az group": [
         { token: "create", desc: "Crear un nuevo grupo de recursos" },
@@ -116,12 +116,28 @@ const CLI_SUGGESTIONS = {
     "az vm": [
         { token: "create", desc: "Crear un nuevo servidor virtual (Virtual Machine)" },
         { token: "list", desc: "Listar máquinas virtuales activas en local" },
+        { token: "show", desc: "Obtener detalles de una máquina virtual" },
+        { token: "start", desc: "Encender una máquina virtual" },
+        { token: "stop", desc: "Detener una máquina virtual" },
+        { token: "restart", desc: "Reiniciar una máquina virtual" },
+        { token: "resize", desc: "Cambiar el tamaño de cómputo (CPU/RAM) de la VM" },
+        { token: "update", desc: "Actualizar tags u otras propiedades de la VM" },
         { token: "delete", desc: "Eliminar una máquina virtual" }
     ],
-    "az container": [
-        { token: "create", desc: "Desplegar una imagen de contenedor Docker (ACI simulado)" },
-        { token: "list", desc: "Listar los contenedores desplegados y su estado" },
-        { token: "delete", desc: "Eliminar un contenedor y liberar recursos" }
+    "az acr": [
+        { token: "create", desc: "Crear un nuevo registro de contenedores (ACR)" },
+        { token: "list", desc: "Listar los registros de contenedores creados" },
+        { token: "show", desc: "Obtener detalles de un ACR" },
+        { token: "update", desc: "Actualizar propiedades o etiquetas de un ACR" },
+        { token: "delete", desc: "Eliminar un ACR y liberar recursos" },
+        { token: "credential", desc: "Gestionar las credenciales de administración del ACR" },
+        { token: "import", desc: "Importar una imagen de contenedor desde otro registro" },
+        { token: "show-usage", desc: "Ver el uso de cuota y almacenamiento del ACR" },
+        { token: "check-name", desc: "Verificar la disponibilidad del nombre del ACR" }
+    ],
+    "az acr credential": [
+        { token: "show", desc: "Mostrar las credenciales del registro de contenedores" },
+        { token: "renew", desc: "Renovar/regenerar contraseñas de acceso al registro" }
     ]
 };
 
@@ -188,11 +204,78 @@ const FLAG_SUGGESTIONS = {
         { token: "--admin-username azureuser", desc: "Usuario administrador" },
         { token: "--admin-password 'SecretPass123!'", desc: "Contraseña de acceso" }
     ],
-    "az container create": [
+    "az vm start": [
         { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
-        { token: "--name backend-app", desc: "Nombre de la instancia" },
-        { token: "--image sandbox-backend:latest", desc: "Imagen de Docker" },
-        { token: "--ports 8080", desc: "Puerto expuesto" }
+        { token: "--name sandbox-servidor", desc: "Nombre de la máquina virtual" }
+    ],
+    "az vm stop": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandbox-servidor", desc: "Nombre de la máquina virtual" }
+    ],
+    "az vm restart": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandbox-servidor", desc: "Nombre de la máquina virtual" }
+    ],
+    "az vm show": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandbox-servidor", desc: "Nombre de la máquina virtual" }
+    ],
+    "az vm resize": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandbox-servidor", desc: "Nombre de la máquina virtual" },
+        { token: "--size Standard_DS2_v2", desc: "Nuevo tamaño de cómputo (size)" }
+    ],
+    "az vm update": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandbox-servidor", desc: "Nombre de la máquina virtual" },
+        { token: "--set tags.env=dev", desc: "Establecer propiedades o tags" }
+    ],
+    "az vm delete": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandbox-servidor", desc: "Nombre de la máquina virtual" },
+        { token: "--yes", desc: "Confirmar eliminación automática" }
+    ],
+    "az acr create": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandboxacr", desc: "Nombre del Container Registry" },
+        { token: "--sku Standard", desc: "Nivel de precios (Basic, Standard, Premium)" }
+    ],
+    "az acr list": [
+        { token: "--resource-group sandbox-rg", desc: "Filtrar por grupo de recursos" }
+    ],
+    "az acr show": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandboxacr", desc: "Nombre del registro" }
+    ],
+    "az acr delete": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandboxacr", desc: "Nombre del registro" }
+    ],
+    "az acr update": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandboxacr", desc: "Nombre del registro" },
+        { token: "--set tags.env=dev", desc: "Establecer tags o propiedades" }
+    ],
+    "az acr credential show": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandboxacr", desc: "Nombre del registro" }
+    ],
+    "az acr credential renew": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandboxacr", desc: "Nombre del registro" },
+        { token: "--password-name password", desc: "Nombre de contraseña (password o password4)" }
+    ],
+    "az acr import": [
+        { token: "--name sandboxacr", desc: "Nombre del registro destino" },
+        { token: "--source docker.io/library/nginx:alpine", desc: "Imagen de origen" },
+        { token: "--image nginx:alpine", desc: "Nombre y etiqueta de destino" }
+    ],
+    "az acr show-usage": [
+        { token: "--resource-group sandbox-rg", desc: "Grupo de recursos" },
+        { token: "--name sandboxacr", desc: "Nombre del registro" }
+    ],
+    "az acr check-name": [
+        { token: "--name sandboxacr", desc: "Nombre del registro a verificar" }
     ]
 };
 

@@ -170,15 +170,18 @@ var commandRegistry = []CommandDefinition{
 			return "PUT", url, body, nil
 		},
 	},
-	// 14. Container (ACI) Create
+	// 14. Container Registry (ACR) Create
 	{
-		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "container create") },
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "acr create") },
 		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
 			name := args["--name"]
 			rg := args["--resource-group"]
-			img := args["--image"]
-			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerInstance/containerGroups/%s?api-version=2021-10-01", rg, name)
-			body := fmt.Sprintf(`{"location":"eastus","properties":{"containers":[{"name":"%s","properties":{"image":"%s","ports":[{"port":8080}],"resources":{"requests":{"cpu":1.0,"memoryInGB":1.5}}}}],"osType":"Linux","ipAddress":{"type":"Public","ports":[{"protocol":"TCP","port":8080}]}}}`, name, img)
+			sku := args["--sku"]
+			if sku == "" {
+				sku = "Standard"
+			}
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerRegistry/registries/%s?api-version=2021-09-01", rg, name)
+			body := fmt.Sprintf(`{"location":"eastus","sku":{"name":"%s"},"properties":{"adminUserEnabled":true}}`, sku)
 			return "PUT", url, body, nil
 		},
 	},
@@ -258,11 +261,17 @@ var commandRegistry = []CommandDefinition{
 			return "GET", url, "", nil
 		},
 	},
-	// 24. Container (ACI) List
+	// 24. Container Registry (ACR) List
 	{
-		Matcher: func(cmd string) bool { return strings.Contains(cmd, "container list") },
+		Matcher: func(cmd string) bool { return strings.Contains(cmd, "acr list") },
 		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
-			url := "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.ContainerInstance/containerGroups?api-version=2021-10-01"
+			rg, hasRg := args["--resource-group"]
+			var url string
+			if hasRg {
+				url = fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerRegistry/registries?api-version=2021-09-01", rg)
+			} else {
+				url = "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.ContainerRegistry/registries?api-version=2021-09-01"
+			}
 			return "GET", url, "", nil
 		},
 	},
@@ -371,7 +380,7 @@ var commandRegistry = []CommandDefinition{
 			return "PUT", url, body, nil
 		},
 	},
-	// 35. Cosmos MongoDB Collection Create
+	// 34. Cosmos MongoDB Collection Create
 	{
 		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "cosmosdb mongodb collection create") },
 		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
@@ -382,6 +391,191 @@ var commandRegistry = []CommandDefinition{
 			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.DocumentDB/databaseAccounts/%s/mongodbDatabases/%s/collections/%s?api-version=2021-10-15", rg, acc, db, name)
 			body := fmt.Sprintf(`{"properties":{"resource":{"id":"%s"}}}`, name)
 			return "PUT", url, body, nil
+		},
+	},
+	// 36. VM Start
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "vm start") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.Compute/virtualMachines/%s/start?api-version=2021-07-01", rg, name)
+			return "POST", url, "", nil
+		},
+	},
+	// 37. VM Stop
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "vm stop") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.Compute/virtualMachines/%s/powerOff?api-version=2021-07-01", rg, name)
+			return "POST", url, "", nil
+		},
+	},
+	// 38. VM Restart
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "vm restart") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.Compute/virtualMachines/%s/restart?api-version=2021-07-01", rg, name)
+			return "POST", url, "", nil
+		},
+	},
+	// 39. VM Delete
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "vm delete") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.Compute/virtualMachines/%s?api-version=2021-07-01", rg, name)
+			return "DELETE", url, "", nil
+		},
+	},
+	// 40. VM Show
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "vm show") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.Compute/virtualMachines/%s?api-version=2021-07-01", rg, name)
+			return "GET", url, "", nil
+		},
+	},
+	// 41. VM Resize
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "vm resize") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			size := args["--size"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.Compute/virtualMachines/%s?api-version=2021-07-01", rg, name)
+			body := fmt.Sprintf(`{"location":"eastus","properties":{"hardwareProfile":{"vmSize":"%s"}}}`, size)
+			return "PATCH", url, body, nil
+		},
+	},
+	// 42. VM Update
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "vm update") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			
+			tagsVal := "{}"
+			if setVal, ok := args["--set"]; ok {
+				if strings.HasPrefix(setVal, "tags.") {
+					parts := strings.Split(setVal[5:], "=")
+					if len(parts) == 2 {
+						tagsVal = fmt.Sprintf(`{"%s":"%s"}`, parts[0], parts[1])
+					}
+				}
+			}
+			
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.Compute/virtualMachines/%s?api-version=2021-07-01", rg, name)
+			body := fmt.Sprintf(`{"tags":%s}`, tagsVal)
+			return "PATCH", url, body, nil
+		},
+	},
+	// 43. ACR Delete
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "acr delete") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerRegistry/registries/%s?api-version=2021-09-01", rg, name)
+			return "DELETE", url, "", nil
+		},
+	},
+	// 44. ACR Show
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "acr show") && !strings.HasPrefix(cmd, "acr show-usage") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerRegistry/registries/%s?api-version=2021-09-01", rg, name)
+			return "GET", url, "", nil
+		},
+	},
+	// 45. ACR Update (Tags)
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "acr update") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			tagsVal := "{}"
+			if setVal, ok := args["--set"]; ok {
+				if strings.HasPrefix(setVal, "tags.") {
+					parts := strings.Split(setVal[5:], "=")
+					if len(parts) == 2 {
+						tagsVal = fmt.Sprintf(`{"%s":"%s"}`, parts[0], parts[1])
+					}
+				}
+			}
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerRegistry/registries/%s?api-version=2021-09-01", rg, name)
+			body := fmt.Sprintf(`{"tags":%s}`, tagsVal)
+			return "PATCH", url, body, nil
+		},
+	},
+	// 46. ACR Credential Show
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "acr credential show") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerRegistry/registries/%s/listCredentials?api-version=2021-09-01", rg, name)
+			return "POST", url, "", nil
+		},
+	},
+	// 47. ACR Credential Renew
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "acr credential renew") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			passwordName := args["--password-name"]
+			if passwordName == "" {
+				passwordName = "password"
+			}
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerRegistry/registries/%s/regenerateCredential?api-version=2021-09-01", rg, name)
+			body := fmt.Sprintf(`{"name":"%s"}`, passwordName)
+			return "POST", url, body, nil
+		},
+	},
+	// 48. ACR Import Image
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "acr import") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			if rg == "" {
+				rg = "automata-rg"
+			}
+			source := args["--source"]
+			image := args["--image"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerRegistry/registries/%s/importImage?api-version=2021-09-01", rg, name)
+			body := fmt.Sprintf(`{"source":{"resourceId":"%s"},"targetTags":["%s"]}`, source, image)
+			return "POST", url, body, nil
+		},
+	},
+	// 49. ACR Show Usages
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "acr show-usage") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			rg := args["--resource-group"]
+			url := fmt.Sprintf("http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/%s/providers/Microsoft.ContainerRegistry/registries/%s/listUsages?api-version=2021-09-01", rg, name)
+			return "GET", url, "", nil
+		},
+	},
+	// 50. ACR Check Name Availability
+	{
+		Matcher: func(cmd string) bool { return strings.HasPrefix(cmd, "acr check-name") },
+		Translator: func(cmd string, args map[string]string) (string, string, string, error) {
+			name := args["--name"]
+			url := "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.ContainerRegistry/checkNameAvailability?api-version=2021-09-01"
+			body := fmt.Sprintf(`{"name":"%s","type":"Microsoft.ContainerRegistry/registries"}`, name)
+			return "POST", url, body, nil
 		},
 	},
 }

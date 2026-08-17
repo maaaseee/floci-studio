@@ -2,18 +2,19 @@ package main
 
 import (
 	"encoding/json"
-	"encoding/xml"
-	"fmt"
 	"net/http"
 	"strings"
 	"sync"
+
+	"floci-az-studio/models"
 )
 
 // ResourceItem representa un recurso en el visor jerárquico
 type ResourceItem struct {
-	Name         string   `json:"name"`
-	Type         string   `json:"type"`
-	SubResources []string `json:"subResources"`
+	Name         string                 `json:"name"`
+	Type         string                 `json:"type"`
+	SubResources []string               `json:"subResources"`
+	Properties   map[string]interface{} `json:"properties,omitempty"`
 }
 
 // Estructura XML para parsear los contenedores de Azurite/Floci
@@ -25,8 +26,9 @@ type ContainerListResult struct {
 
 // Estructura auxiliar para recursos ARM
 type armResource struct {
-	Name string `json:"name"`
-	ID   string `json:"id"`
+	Name       string                 `json:"name"`
+	ID         string                 `json:"id"`
+	Properties map[string]interface{} `json:"properties,omitempty"`
 }
 
 // Extrae el grupo de recursos de un ID de ARM
@@ -97,33 +99,24 @@ func (a *App) GetEmulatedResources() (map[string][]ResourceItem, error) {
 		accounts, err := fetchARMResources(url)
 		if err != nil {
 			a.writeLog("VISUALIZER-ERR", "Error cargando Storage Accounts: "+err.Error())
-			// Fallback si no hay cuentas creadas aún
 			accounts = []armResource{{Name: "devstoreaccount1", ID: "/resourceGroups/automata-rg"}}
 		}
 
 		for _, acc := range accounts {
 			rgName := extractResourceGroup(acc.ID)
-			var subRes []string
+			saModel := models.NewStorageAccount(acc.Name, rgName)
+			_ = saModel.FetchContainers()
 
-			// Buscar contenedores de blobs usando el endpoint de datos XML de Azurite/Floci
-			xmlURL := fmt.Sprintf("http://localhost:4577/%s?comp=list", acc.Name)
-			resp, err := http.Get(xmlURL)
-			if err == nil {
-				defer resp.Body.Close()
-				var listRes ContainerListResult
-				if err := xml.NewDecoder(resp.Body).Decode(&listRes); err == nil {
-					for _, c := range listRes.Containers {
-						subRes = append(subRes, c.Name)
-					}
-				} else {
-					a.writeLog("VISUALIZER-WARN", "Fallo al parsear XML de contenedores: "+err.Error())
-				}
+			properties := make(map[string]interface{})
+			if len(saModel.ContainerBlobs) > 0 {
+				properties["containerBlobs"] = saModel.ContainerBlobs
 			}
 
 			addResource(rgName, ResourceItem{
-				Name:         acc.Name,
+				Name:         saModel.Name,
 				Type:         "storageAccount",
-				SubResources: subRes,
+				SubResources: saModel.Containers,
+				Properties:   properties,
 			})
 		}
 	}()
@@ -141,54 +134,91 @@ func (a *App) GetEmulatedResources() (map[string][]ResourceItem, error) {
 
 		for _, kv := range vaults {
 			rgName := extractResourceGroup(kv.ID)
-			var secrets []string
-
-			// Buscar secretos
-			secURL := fmt.Sprintf("http://localhost:4577/%s-keyvault/secrets?api-version=7.4", kv.Name)
-			resp, err := http.Get(secURL)
-			if err == nil {
-				defer resp.Body.Close()
-				var result struct {
-					Value []struct {
-						ID string `json:"id"`
-					} `json:"value"`
-				}
-				if err := json.NewDecoder(resp.Body).Decode(&result); err == nil {
-					for _, item := range result.Value {
-						parts := strings.Split(item.ID, "/")
-						if len(parts) > 0 {
-							secrets = append(secrets, parts[len(parts)-1])
-						}
-					}
-				}
-			}
+			kvModel := models.NewKeyVault(kv.Name, rgName)
+			_ = kvModel.FetchSecrets()
 
 			addResource(rgName, ResourceItem{
-				Name:         kv.Name,
+				Name:         kvModel.Name,
 				Type:         "keyVault",
-				SubResources: secrets,
+				SubResources: kvModel.Secrets,
+				Properties:   kv.Properties,
 			})
 		}
 	}()
 
-	// 4. Cosmos DB Accounts
+	// 4. Bases de Datos (Cosmos DB, PostgreSQL, MySQL)
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		url := "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.DocumentDB/databaseAccounts?api-version=2021-10-15"
-		cosmos, err := fetchARMResources(url)
-		if err != nil {
-			return
+
+		// A. Cosmos DB Accounts
+		cosmosURL := "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.DocumentDB/databaseAccounts?api-version=2021-10-15"
+		if cosmos, err := fetchARMResources(cosmosURL); err == nil {
+			for _, db := range cosmos {
+				rgName := extractResourceGroup(db.ID)
+				dbModel := models.NewDatabaseAccount(db.Name, rgName, "Cosmos DB")
+				if db.Properties == nil {
+					db.Properties = make(map[string]interface{})
+				}
+				db.Properties["dbType"] = dbModel.DbType
+
+				addResource(rgName, ResourceItem{
+					Name:         dbModel.Name,
+					Type:         "database",
+					SubResources: []string{},
+					Properties:   db.Properties,
+				})
+			}
 		}
-		for _, db := range cosmos {
-			rgName := extractResourceGroup(db.ID)
-			// Aquí podríamos listar las bases de datos de Cosmos si Floci las expusiera, 
-			// de momento listamos el servicio raíz.
-			addResource(rgName, ResourceItem{
-				Name:         db.Name,
-				Type:         "cosmosAccount",
-				SubResources: []string{},
-			})
+
+		// B. PostgreSQL Flexible Servers
+		pgURL := "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.DBforPostgreSQL/flexibleServers?api-version=2021-06-01"
+		if pgServers, err := fetchARMResources(pgURL); err == nil {
+			for _, pg := range pgServers {
+				rgName := extractResourceGroup(pg.ID)
+				dbModel := models.NewDatabaseAccount(pg.Name, rgName, "PostgreSQL")
+				if pg.Properties == nil {
+					pg.Properties = make(map[string]interface{})
+				}
+				pg.Properties["dbType"] = dbModel.DbType
+
+				if state, ok := pg.Properties["state"].(string); ok {
+					dbModel.FetchState(state)
+					pg.Properties["powerState"] = dbModel.PowerState
+				}
+
+				addResource(rgName, ResourceItem{
+					Name:         dbModel.Name,
+					Type:         "database",
+					SubResources: []string{},
+					Properties:   pg.Properties,
+				})
+			}
+		}
+
+		// C. MySQL Flexible Servers
+		mysqlURL := "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.DBforMySQL/flexibleServers?api-version=2021-05-01"
+		if mysqlServers, err := fetchARMResources(mysqlURL); err == nil {
+			for _, my := range mysqlServers {
+				rgName := extractResourceGroup(my.ID)
+				dbModel := models.NewDatabaseAccount(my.Name, rgName, "MySQL")
+				if my.Properties == nil {
+					my.Properties = make(map[string]interface{})
+				}
+				my.Properties["dbType"] = dbModel.DbType
+
+				if state, ok := my.Properties["state"].(string); ok {
+					dbModel.FetchState(state)
+					my.Properties["powerState"] = dbModel.PowerState
+				}
+
+				addResource(rgName, ResourceItem{
+					Name:         dbModel.Name,
+					Type:         "database",
+					SubResources: []string{},
+					Properties:   my.Properties,
+				})
+			}
 		}
 	}()
 
@@ -203,10 +233,12 @@ func (a *App) GetEmulatedResources() (map[string][]ResourceItem, error) {
 		}
 		for _, conf := range configs {
 			rgName := extractResourceGroup(conf.ID)
+			confModel := models.NewAppConfiguration(conf.Name, rgName)
 			addResource(rgName, ResourceItem{
-				Name:         conf.Name,
+				Name:         confModel.Name,
 				Type:         "appConfig",
 				SubResources: []string{},
+				Properties:   conf.Properties,
 			})
 		}
 	}()
@@ -222,41 +254,48 @@ func (a *App) GetEmulatedResources() (map[string][]ResourceItem, error) {
 		}
 		for _, vm := range vms {
 			rgName := extractResourceGroup(vm.ID)
+			vmModel := models.NewVirtualMachine(vm.Name, rgName)
+			_ = vmModel.FetchState()
+
+			if vm.Properties == nil {
+				vm.Properties = make(map[string]interface{})
+			}
+			vm.Properties["powerState"] = vmModel.PowerState
+
 			addResource(rgName, ResourceItem{
-				Name:         vm.Name,
+				Name:         vmModel.Name,
 				Type:         "vm",
 				SubResources: []string{},
+				Properties:   vm.Properties,
 			})
 		}
 	}()
 
-	// 7. ACI Containers
+	// 7. ACR Registries
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		url := "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.ContainerInstance/containerGroups?api-version=2021-10-01"
-		groups, err := fetchARMResources(url)
+		url := "http://localhost:4577/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.ContainerRegistry/registries?api-version=2021-09-01"
+		registries, err := fetchARMResources(url)
 		if err != nil {
 			return
 		}
-		for _, cg := range groups {
-			rgName := extractResourceGroup(cg.ID)
+		for _, reg := range registries {
+			rgName := extractResourceGroup(reg.ID)
+			acrModel := models.NewContainerRegistry(reg.Name, rgName)
 			addResource(rgName, ResourceItem{
-				Name:         cg.Name,
-				Type:         "aciContainer",
+				Name:         acrModel.Name,
+				Type:         "containerRegistry",
 				SubResources: []string{},
+				Properties:   reg.Properties,
 			})
 		}
 	}()
 
 	wg.Wait()
 
-	// Si no hay grupos creados pero hay recursos huérfanos, asegurar que estén listados
-	mu.Lock()
-	if len(tree) == 0 {
-		tree["Sin Grupo"] = []ResourceItem{}
-	}
-	mu.Unlock()
+	// El mapa tree quedará vacío si no hay Resource Groups ni recursos creados,
+	// permitiendo que el frontend renderice el estado vacío (empty state) correctamente.
 
 	return tree, nil
 }

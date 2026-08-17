@@ -217,25 +217,81 @@
         "title": "Listar Máquinas Virtuales",
         "description": "Lista todas las máquinas virtuales creadas en la sesión actual.",
         "code": "az vm list"
+      },
+      {
+        "cmd": "vm start --resource-group sandbox-rg --name sandbox-servidor",
+        "tag": "crear",
+        "title": "Iniciar Máquina Virtual",
+        "description": "Enciende la máquina virtual especificada.",
+        "code": "az vm start --resource-group sandbox-rg --name sandbox-servidor"
+      },
+      {
+        "cmd": "vm stop --resource-group sandbox-rg --name sandbox-servidor",
+        "tag": "borrar",
+        "title": "Detener Máquina Virtual",
+        "description": "Apaga la máquina virtual (libera/detiene el cómputo).",
+        "code": "az vm stop --resource-group sandbox-rg --name sandbox-servidor"
+      },
+      {
+        "cmd": "vm restart --resource-group sandbox-rg --name sandbox-servidor",
+        "tag": "crear",
+        "title": "Reiniciar Máquina Virtual",
+        "description": "Realiza un reinicio de la máquina virtual.",
+        "code": "az vm restart --resource-group sandbox-rg --name sandbox-servidor"
+      },
+      {
+        "cmd": "vm resize --resource-group sandbox-rg --name sandbox-servidor --size Standard_DS2_v2",
+        "tag": "crear",
+        "title": "Redimensionar Máquina Virtual",
+        "description": "Cambia el tamaño de cómputo (hardwareProfile) de la máquina virtual.",
+        "code": "az vm resize --resource-group sandbox-rg --name sandbox-servidor --size Standard_DS2_v2"
+      },
+      {
+        "cmd": "vm update --resource-group sandbox-rg --name sandbox-servidor --set tags.env=dev",
+        "tag": "crear",
+        "title": "Actualizar Máquina Virtual (Tags)",
+        "description": "Modifica las etiquetas y otras propiedades de la máquina virtual.",
+        "code": "az vm update --resource-group sandbox-rg --name sandbox-servidor --set tags.env=dev"
+      },
+      {
+        "cmd": "vm delete --resource-group sandbox-rg --name sandbox-servidor --yes",
+        "tag": "borrar",
+        "title": "Eliminar Máquina Virtual",
+        "description": "Elimina de forma permanente la máquina virtual.",
+        "code": "az vm delete --resource-group sandbox-rg --name sandbox-servidor --yes"
       }
     ]
   },
   {
-    "sectionTitle": "6. Contenedores Docker (ACI)",
+    "sectionTitle": "6. Registros de Contenedores (ACR)",
     "cards": [
       {
-        "cmd": "container create --resource-group sandbox-rg --name backend-app --image sandbox-backend:latest --ports 8080",
+        "cmd": "acr create --resource-group sandbox-rg --name sandboxacr --sku Standard",
         "tag": "crear",
-        "title": "Crear Instancia de Contenedor",
-        "description": "Despliega y ejecuta una imagen de Docker en Azure Container Instances (ACI).",
-        "code": "az container create --resource-group sandbox-rg --name backend-app --image sandbox-backend:latest --ports 8080"
+        "title": "Crear Registro de Contenedores (ACR)",
+        "description": "Despliega un nuevo registro privado en local para almacenar imágenes de Docker.",
+        "code": "az acr create --resource-group sandbox-rg --name sandboxacr --sku Standard"
       },
       {
-        "cmd": "container list",
+        "cmd": "acr list --resource-group sandbox-rg",
         "tag": "listar",
-        "title": "Listar Contenedores (ACI)",
-        "description": "Lista todas las instancias de contenedor (ACI) activas en el sistema.",
-        "code": "az container list"
+        "title": "Listar Registros ACR",
+        "description": "Lista los registros de contenedores creados en el grupo de recursos.",
+        "code": "az acr list --resource-group sandbox-rg"
+      },
+      {
+        "cmd": "acr credential show --name sandboxacr --resource-group sandbox-rg",
+        "tag": "listar",
+        "title": "Ver Credenciales del ACR",
+        "description": "Muestra los nombres de usuario y contraseñas de acceso administrativo del ACR.",
+        "code": "az acr credential show --name sandboxacr --resource-group sandbox-rg"
+      },
+      {
+        "cmd": "acr import --name sandboxacr --source docker.io/library/nginx:alpine --image nginx:alpine",
+        "tag": "crear",
+        "title": "Importar Imagen de Contenedor",
+        "description": "Importa una imagen externa (ej. Docker Hub) directamente a tu registro privado.",
+        "code": "az acr import --name sandboxacr --source docker.io/library/nginx:alpine --image nginx:alpine"
       }
     ]
   },

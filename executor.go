@@ -68,11 +68,22 @@ func (a *App) ExecuteAzureCommand(command string) (map[string]interface{}, error
 	args := strings.Fields(cleanCmd)
 	argsMap := make(map[string]string)
 	for i := 0; i < len(args); i++ {
-		if strings.HasPrefix(args[i], "--") && i+1 < len(args) {
+		if (strings.HasPrefix(args[i], "--") || strings.HasPrefix(args[i], "-")) && i+1 < len(args) {
+			key := args[i]
 			val := args[i+1]
 			// Quitar comillas simples o dobles
 			val = strings.Trim(val, `"'`)
-			argsMap[args[i]] = val
+			
+			// Normalizar abreviaciones comunes de Azure CLI
+			if key == "-n" {
+				key = "--name"
+			} else if key == "-g" {
+				key = "--resource-group"
+			} else if key == "-l" {
+				key = "--location"
+			}
+			
+			argsMap[key] = val
 		}
 	}
 
@@ -89,9 +100,9 @@ func (a *App) ExecuteAzureCommand(command string) (map[string]interface{}, error
 	if lowerCmd == "version" || lowerCmd == "--version" || strings.Contains(lowerCmd, "help") || strings.HasSuffix(lowerCmd, " -h") || lowerCmd == "-h" {
 		var cmd *exec.Cmd
 		if runtime.GOOS == "windows" {
-			cmd = exec.Command("powershell", "-Command", "az " + cleanCmd)
+			cmd = exec.Command("powershell", "-Command", "az "+cleanCmd)
 		} else {
-			cmd = exec.Command("bash", "-c", "az " + cleanCmd)
+			cmd = exec.Command("bash", "-c", "az "+cleanCmd)
 		}
 		hideConsoleWindow(cmd)
 		out, err := cmd.CombinedOutput()
@@ -146,6 +157,10 @@ func (a *App) ExecuteAzureCommand(command string) (map[string]interface{}, error
 		req.Header.Set("Content-Type", "application/json")
 	}
 
+	if strings.Contains(url, "-keyvault/") {
+		req.Header.Set("Authorization", "Bearer mock-token")
+	}
+
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -169,7 +184,7 @@ func (a *App) ExecuteAzureCommand(command string) (map[string]interface{}, error
 
 	result["success"] = resp.StatusCode >= 200 && resp.StatusCode < 300
 	result["output"] = respStr
-	
+
 	if !result["success"].(bool) {
 		result["error"] = fmt.Sprintf("HTTP Status %d", resp.StatusCode)
 		a.writeLog("REST-ERROR", fmt.Sprintf("Código %d | Respuesta: %s", resp.StatusCode, respStr))

@@ -43,10 +43,11 @@
 
 ::-webkit-scrollbar-track {
     background: var(--bg-dark);
+    border-color: var(--bg-dark);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(56, 189, 248, 0.15);
+    background: var(--accent-blue);
     border-radius: 4px;
     border: 2px solid var(--bg-dark);
     transition: var(--transition);

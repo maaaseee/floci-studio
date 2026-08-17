@@ -15,23 +15,24 @@
 
 **Floci-az Studio** es una interfaz gráfica de escritorio (GUI) diseñada para la ejecución, análisis y aprendizaje de comandos de **Azure CLI** en un entorno local y gratuito. Mediante la integración transparente con el emulador `floci-az`, permite desplegar y validar servicios de infraestructura de nube de manera offline, eliminando la necesidad de contar con suscripciones activas a Microsoft Azure.
 
-La aplicación sirve como un playground y herramienta de entrenamiento interactiva que automatiza la inyección de credenciales locales en la terminal e inspecciona el estado de los recursos simulados.
+La aplicación sirve como un playground y herramienta de entrenamiento interactiva que automatiza la inyección de credenciales locales en la terminal, inspecciona el estado de los recursos simulados, traduce comandos y ofrece una ruta de aprendizaje gamificada. 
+
+Además, incorpora un **traductor/normalizador inteligente de argumentos cortos** (ej. `-n` $\rightarrow$ `--name`, `-g` $\rightarrow$ `--resource-group`, `-l` $\rightarrow$ `--location`) que garantiza compatibilidad total con la sintaxis abreviada típica de desarrolladores experimentados sin generar fallos en el emulador local.
 
 ---
 
 ## Arquitectura y Stack Tecnológico
 
-*   **Wails (v2)**: Framework principal utilizado para compilar una aplicación nativa híbrida. Facilita la comunicación bidireccional de baja latencia entre el backend en Go y la interfaz gráfica del frontend.
-*   **Go (Golang)**: Backend de la aplicación encargado de:
-    *   Verificar el estado del entorno en el sistema operativo host.
-    *   Interceptar los comandos de Azure CLI ingresados en la consola.
-    *   Consultar la API local del emulador para obtener la estructura de los recursos desplegados.
-*   **Frontend (HTML5 / Vanilla CSS / Vanilla JS)**: Interfaz de usuario que renderiza la shell de comandos, el autocompletado interactivo (IntelliSense), el visor gráfico de recursos en árbol, el explicador dinámico de parámetros de Azure y la ruta de retos estructurados.
-*   **PowerShell (Windows) / Bash (Unix)**: Utilizado por el backend para realizar validaciones nativas de dependencias en el PATH del sistema operativo.
+*   **Wails (v2)**: Framework principal utilizado para compilar una aplicación nativa de escritorio. Facilita los bindings bidireccionales rápidos entre el backend en Go y la interfaz web del frontend.
+*   **Go (Golang)**: Backend robusto estructurado con un **modelo orientado a objetos (OOP)** para cada recurso de Azure local (VMs, Storage Accounts, Key Vaults, Databases, App Config, y registros de Container Registry). Se encarga de:
+    *   Verificar el estado del entorno en el sistema host.
+    *   Interceptar los comandos de la CLI e interpolar abreviaciones.
+    *   Consultar la API del emulador local (`floci-az`) estructurando los recursos dinámicamente.
+*   **Frontend (HTML5 / Vanilla CSS / Vanilla JS)**: Interfaz responsiva que provee la consola de comandos, autocompletado inteligente con metadatos de flags (IntelliSense), panel de explicación interactiva y un **Visor de Recursos en tiempo real** con indicadores de energía (On/Off) y un **Llavero Persistente (Storage Keychain)** en `localStorage` para almacenar las Connection Strings sin perderlas al reiniciar Docker.
 
 ---
 
-## Requisitos de Ejecución
+## Requisitos de Ejecución y Persistencia
 
 > [!IMPORTANT]
 > Al iniciar, la aplicación verifica automáticamente la disponibilidad de las dependencias requeridas en el PATH del sistema. Si faltan, el acceso al playground se bloquea hasta su resolución.
@@ -42,6 +43,14 @@ La aplicación sirve como un playground y herramienta de entrenamiento interacti
 | **Azure CLI (`az`)** | Intérprete oficial requerido para ejecutar las llamadas de Azure. | Consulte la [Guía de Azure CLI de Microsoft](https://learn.microsoft.com/cli/azure/install-azure-cli). |
 | **Docker Desktop** | Orquestador de contenedores (requerido por el emulador backend). | Consulte la [Documentación de Docker](https://www.docker.com/products/docker-desktop/). |
 
+### Gestión de Persistencia de Datos y Logs
+
+Para evitar la pérdida de los recursos locales (como contenedores en ACR o Blob Storage) al reiniciar contenedores de Docker, se provee un archivo `docker-compose.yml` que orquesta el emulador local de forma persistente. 
+
+*   **Modo de Almacenamiento**: Configurado por defecto en modo **Híbrido** (`hybrid`), procesando en memoria y guardando a disco cada 5 segundos de forma asíncrona.
+*   **Volumen de Datos**: Los datos de tus cuentas y recursos se escriben físicamente fuera del contenedor en la carpeta del perfil de tu sistema operativo (`~/.floci-studio/data/`).
+*   **Historial de Logs**: Para mantener limpio el directorio del proyecto, los logs detallados del servidor de Wails se guardan centralizados en `~/.floci-studio/studio-execution.log`.
+
 ---
 
 ## Descarga del Ejecutable Compilado
@@ -49,7 +58,7 @@ La aplicación sirve como un playground y herramienta de entrenamiento interacti
 > [!TIP]
 > **Pipeline de GitHub Actions:** Cada actualización en la rama principal desencadena una compilación automatizada del binario de Windows en la nube.
 >
-> Para descargar el ejecutable listo para usar (sin instalar herramientas de desarrollo como Go o Node.js):
+> Para descargar el ejecutable listo para usar:
 > 1. Acceda a la pestaña **Actions** en el repositorio del proyecto en GitHub.
 > 2. Seleccione la ejecución más reciente del flujo **Build Floci-az Studio**.
 > 3. Descargue el archivo zip desde la sección **Artifacts** (`floci-az-studio-windows`).
@@ -76,8 +85,6 @@ Ejecutar dentro del directorio raíz del proyecto (`floci-studio/`):
     ```bash
     wails dev
     ```
-    *Compila y levanta la aplicación. Los cambios realizados en Go, HTML, CSS o JS se reflejarán instantáneamente en la interfaz.*
-
 *   **Compilación para Producción**:
     ```bash
     wails build
@@ -90,16 +97,15 @@ Ejecutar dentro del directorio raíz del proyecto (`floci-studio/`):
 
 | Archivo / Carpeta | Tipo | Función |
 | :--- | :--- | :--- |
-| [`app.go`](file:///app.go) | Backend Go | Entrypoint de bindings de Wails, verificación del PATH y apertura de enlaces. |
-| [`emulator.go`](file:///emulator.go) | Backend Go | Control de arranque, detención y comprobación de estado de floci. |
-| [`executor.go`](file:///executor.go) | Backend Go | Interceptor y parser de comandos de Azure CLI en ejecución. |
-| [`visualizer.go`](file:///visualizer.go) | Backend Go | Conexión con la API REST del emulador para la extracción de recursos. |
-| [`auth.go`](file:///auth.go) | Backend Go | Descubrimiento dinámico de Connection Strings de la sesión. |
-| [`frontend/index.html`](file:///frontend/index.html) | Frontend | Estructura base del Layout de la aplicación. |
-| [`frontend/style.css`](file:///frontend/style.css) | Frontend | Estilos globales, diseño responsivo, autocompletado y componentes visuales. |
-| [`frontend/js/main.js`](file:///frontend/js/main.js) | Frontend | Lógica de ruteo de inicio y verificación de prerrequisitos. |
-| [`frontend/js/tour.js`](file:///frontend/js/tour.js) | Frontend | Motor del tutorial guiado interactivo. |
+| [`app.go`](file:///app.go) | Backend Go | Entrypoint de bindings de Wails y verificación del PATH. |
+| [`emulator.go`](file:///emulator.go) | Backend Go | Control de arranque, detención y salud del contenedor del emulador. |
+| [`executor.go`](file:///executor.go) | Backend Go | Interceptor, parser y normalizador de flags cortos de Azure CLI. |
+| [`executor_registry.go`](file:///executor_registry.go) | Backend Go | Catálogo de traductores de CLI a REST de Azure (ACR, VMs, KV, Databases). |
+| [`visualizer.go`](file:///visualizer.go) | Backend Go | Consulta multi-hilo de la API REST local para la extracción de recursos y su modelado OOP. |
+| [`logger.go`](file:///logger.go) | Backend Go | Escritor de logs del sistema centralizados en `~/.floci-studio/studio-execution.log`. |
+| [`docker-compose.yml`](file:///docker-compose.yml) | Configuración | Orquestación persistente del emulador local con volúmenes en el home. |
+| [`CHANGELOG.md`](file:///CHANGELOG.md) | Documentación | Registro detallado de cambios y evolución del proyecto por versiones. |
+| [`frontend/index.html`](file:///frontend/index.html) | Frontend | Estructura base, ruteador de pestañas y layout responsivo. |
+| [`frontend/js/visualizer.js`](file:///frontend/js/visualizer.js) | Frontend | Gestión del visor gráfico de recursos (ACR, VMs, DBs) y llavero en `localStorage`. |
+| [`frontend/js/terminal.js`](file:///frontend/js/terminal.js) | Frontend | Gestión del intérprete de comandos, IntelliSense, autocompletado y gramática. |
 | [`frontend/js/playbook.js`](file:///frontend/js/playbook.js) | Frontend | Renderizado del mapa de aprendizaje y verificación de retos. |
-| [`frontend/js/terminal.js`](file:///frontend/js/terminal.js) | Frontend | Gestión de entrada de la consola, autocompletado e IntelliSense. |
-| `wails.json` | Configuración | Parámetros del compilador y metadatos de Wails. |
-| `.gitignore` | Configuración | Filtros de exclusión para evitar la subida de ejecutables, caches y logs locales. |

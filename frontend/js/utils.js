@@ -58,3 +58,19 @@ window.handleSearchInput = function(input, clearBtnId, filterFn) {
         filterFn(input.value);
     }
 };
+
+/**
+ * renderStatusIndicator genera el HTML de un indicador visual de estado (punto LED).
+ * @param {boolean} isRunning
+ * @returns {string} HTML
+ */
+window.renderStatusIndicator = function(isRunning) {
+    const dotColor = isRunning ? 'var(--accent-green)' : 'var(--accent-red)';
+    const titleText = isRunning ? 'Prendido' : 'Apagado';
+    return `
+        <span class="status-indicator" title="${titleText}" style="display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;">
+            <span class="status-dot" style="width: 7px; height: 7px; border-radius: 50%; background-color: ${dotColor}; display: inline-block; box-shadow: 0 0 6px ${dotColor};"></span>
+            <span class="status-text" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 500;">${isRunning ? 'Running' : 'Stopped'}</span>
+        </span>
+    `;
+};

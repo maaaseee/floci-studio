@@ -31,6 +31,16 @@ document.addEventListener('DOMContentLoaded', () => {
             setupScriptExporter();
             setupEmulatorBannerButtons();
 
+            // Docker Compose Modal Trigger
+            const dockerConfigBtn = document.getElementById('btn-docker-config');
+            if (dockerConfigBtn) {
+                dockerConfigBtn.addEventListener('click', () => {
+                    if (typeof window.openDockerConfigModal === 'function') {
+                        window.openDockerConfigModal();
+                    }
+                });
+            }
+
             // Sidebar collapsibility
             const toggleBtn = document.getElementById('btn-toggle-sidebar');
             const sidebar = document.querySelector('.sidebar');
